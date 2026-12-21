@@ -1,0 +1,7 @@
+{
+  "live": { "status": "ok" },
+  "ready": { "status": "ready", "checks": { "database": "ok", "schema": "ok" } },
+  "databaseDown": { "status": "not_ready", "checks": { "database": "error", "schema": "skipped" } },
+  "schemaBehind": { "status": "not_ready", "checks": { "database": "ok", "schema": "error" } },
+  "unreachable": { "status": "unreachable" }
+}

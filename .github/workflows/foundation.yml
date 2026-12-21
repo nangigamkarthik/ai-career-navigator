@@ -1,0 +1,43 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - name: Python checks and OpenAPI drift
+        run: |
+          docker build --target test -t navigator-tests -f apps/backend/Dockerfile .
+          docker run --rm -v "$PWD:/source:ro" navigator-tests ruff check --no-cache /source/apps/backend /source/scripts /source/tests
+          docker run --rm -v "$PWD:/source:ro" navigator-tests ruff format --no-cache --check /source/apps/backend /source/scripts /source/tests
+          docker run --rm navigator-tests
+      - name: Frontend and client drift
+        working-directory: apps/frontend
+        run: |
+          npm ci --ignore-scripts
+          npm run contract
+          git diff --exit-code -- ../../packages/api-contracts
+          npm run check-format
+          npm run lint
+          npm run typecheck
+          npm test
+          npx playwright install --with-deps chromium
+      - name: PostgreSQL integration
+        run: python3 tests/integration/compose_smoke.py
+      - name: Compose production build and browser smoke tests
+        run: |
+          CONFIG=$(python3 scripts/configure.py)
+          docker compose --env-file "$CONFIG" config --quiet
+          docker compose --env-file "$CONFIG" up -d --build --wait --wait-timeout 100
+          curl --retry 10 --retry-connrefused --retry-delay 2 --fail http://127.0.0.1:3210/api/v1/health/ready
+          npm --prefix apps/frontend run e2e

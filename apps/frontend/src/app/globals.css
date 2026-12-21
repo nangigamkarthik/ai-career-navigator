@@ -1,0 +1,390 @@
+@import "tailwindcss";
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Manrope Variable", system-ui, sans-serif;
+}
+.screen {
+  --bg: #f7f9f8;
+  --surface: white;
+  --ink: #142e2b;
+  --muted: #5d6e70;
+  --border: #dfe7e4;
+  --tint: #edf6f2;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--bg);
+  padding-bottom: 52px;
+}
+.dark {
+  color-scheme: dark;
+  --ink: #ecf7f4;
+  --muted: #b2c8c1;
+  --surface: #192d2c;
+  --bg: #102120;
+  --border: #334846;
+  --tint: #243f39;
+}
+.wrap {
+  width: min(940px, 90%);
+  margin: auto;
+}
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+header .wrap {
+  height: 76px;
+  width: min(1160px, 90%);
+}
+.brand {
+  gap: 11px;
+  font-size: 20px;
+  letter-spacing: -0.85px;
+  font-weight: 800;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button,
+.environment,
+.stamp,
+.sectiontitle span,
+.badge,
+.tile,
+.heroicon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  transition: background 0.18s;
+}
+button:hover,
+summary:hover {
+  background: var(--tint);
+}
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #209f88;
+  outline-offset: -3px;
+}
+.theme {
+  height: 38px;
+  width: 38px;
+  color: var(--muted);
+}
+.environment,
+.sectiontitle span,
+.stamp {
+  gap: 7px;
+  font-weight: 550;
+  color: var(--muted);
+  font-size: 13px;
+}
+.heading {
+  margin: clamp(32px, 6vh, 66px) 0 24px;
+}
+h1 {
+  font-size: clamp(27px, 4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -1.45px;
+  line-height: 1.15;
+}
+.refresh {
+  height: 41px;
+  gap: 9px;
+  padding: 0 17px;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 2px 3px #1c443909;
+}
+.hero {
+  background: linear-gradient(105deg, #e0f6ed 35%, #dcf2ef 98%);
+  border: 1px solid #c5e6da;
+  min-height: 220px;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  color: #104b3c;
+}
+.dark .hero {
+  background: linear-gradient(105deg, #163e35 30%, #336a63);
+  border-color: #2d6153;
+  color: #ddfff1;
+}
+.dark .landscape {
+  filter: brightness(0.78);
+}
+.landscape {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 61%;
+  pointer-events: none;
+}
+.message {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 34px 38px;
+  width: 60%;
+}
+.heroicon {
+  color: white;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: #118462;
+  box-shadow: 0 0 0 7px #15966718;
+  margin: 0 0 20px 5px;
+}
+.message h2 {
+  font-size: clamp(23px, 3.1vw, 31px);
+  line-height: 1.22;
+  letter-spacing: -1.18px;
+  font-weight: 800;
+}
+.stamp,
+.message p {
+  margin-top: 10px;
+  color: #3c6c60;
+  font-size: 14px;
+}
+.dark .stamp,
+.dark .message p {
+  color: #b9e4d9;
+}
+.warning .heroicon {
+  background: #ad512e;
+  box-shadow: 0 0 0 7px #b0592b1a;
+}
+.sectiontitle {
+  margin: 36px 0 15px;
+}
+.sectiontitle h2 {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  font-weight: 750;
+}
+.list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px #183c2b03;
+}
+details + details {
+  border-top: 1px solid var(--border);
+}
+summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  padding: 21px 26px;
+  gap: 17px;
+  transition: background 0.2s;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.color0 {
+  background: #e5f1ff;
+  color: #346dc5;
+}
+.color1 {
+  background: #f0eaff;
+  color: #7b57c0;
+}
+.color2 {
+  background: #fff1da;
+  color: #ab6818;
+}
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+strong {
+  font-size: 16px;
+  letter-spacing: -0.32px;
+  font-weight: 700;
+}
+small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.badge {
+  gap: 7px;
+  border-radius: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+}
+.badge:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.good {
+  background: #e5f7ee;
+  color: #11714e;
+}
+.bad {
+  background: #ffeadc;
+  color: #a0461b;
+}
+.idle {
+  background: #edf0f3;
+  color: #536275;
+}
+.chevron {
+  color: var(--muted);
+  margin-left: 6px;
+}
+details[open] .chevron {
+  transform: rotate(180deg);
+}
+.info {
+  padding: 0 26px 22px 87px;
+  color: var(--muted);
+  font-size: 14px;
+}
+code {
+  display: inline-block;
+  margin-top: 10px;
+  background: var(--tint);
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+}
+@media (max-width: 740px) {
+  header .wrap {
+    height: 65px;
+  }
+  .environment {
+    display: none;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .heading {
+    margin: 30px 0 20px;
+  }
+  .refresh {
+    padding: 0 12px;
+    height: 38px;
+  }
+  .hero {
+    align-items: start;
+    min-height: 235px;
+  }
+  .landscape {
+    width: min(94%, 430px);
+    height: 136px;
+    object-fit: contain;
+  }
+  .message {
+    padding: 24px 22px 100px;
+    width: 100%;
+  }
+  .heroicon {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 15px;
+  }
+  .heroicon svg {
+    width: 20px;
+  }
+  .stamp {
+    font-size: 12px;
+    margin-top: 6px;
+  }
+  .sectiontitle {
+    margin-top: 28px;
+  }
+  .sectiontitle h2 {
+    font-size: 17px;
+  }
+  .sectiontitle span {
+    font-size: 11px;
+  }
+  summary {
+    padding: 18px 12px;
+    gap: 10px;
+  }
+  .tile {
+    width: 34px;
+    height: 36px;
+    border-radius: 9px;
+  }
+  .tile svg {
+    width: 19px;
+  }
+  strong {
+    font-size: 14px;
+  }
+  small {
+    font-size: 12px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  .chevron {
+    margin: 0;
+    width: 15px;
+  }
+  .info {
+    padding: 0 16px 20px;
+  }
+}
+@media (max-width: 390px) {
+  .sectiontitle svg,
+  .badge:before {
+    display: none;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  summary {
+    gap: 7px;
+  }
+  .badge {
+    padding: 4px 6px;
+  }
+  strong {
+    font-size: 13px;
+  }
+}
