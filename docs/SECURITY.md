@@ -1,5 +1,7 @@
 # Threat model and release checklist
 
+Phase 5.2 restricts embeddings to the same owner-filtered passages. Model installation fetches only pinned public files. The API verifies hashes and loads local bytes without remote model code or user-selected paths. It never sends private text to a model provider. The process caches the public runtime. Vectors and scores are transient. A nonblocking process lock, batch limit and soft time budget bound work. A native call can outlast the soft budget.
+
 Phase 5.1 search accepts only keywords and a source category in a private POST body. The owner comes from the live session. Owner predicates and existing forced row policies apply before ranking. No new cache, model or search history. Display excerpts as literal text. Rerun authorization and check revisions before using a passage in any future generated answer. A citation can be stale after a concurrent change.
 
 Phase 4.2 revalidates confirmed evidence on approval and restricts PDF generation to owned versions. No HTML, URL fetches or custom template code. The isolated renderer uses the parser limits. The API limits each owner to five new PDF jobs per minute, enforces a 512 KiB result cap and serves private attachments with no-store and nosniff. Expired rows become unreadable before worker cleanup. Warn users that downloaded files survive source deletion.

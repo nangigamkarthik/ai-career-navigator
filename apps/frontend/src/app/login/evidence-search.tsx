@@ -21,6 +21,8 @@ export default function EvidenceSearch({
   access: () => string | undefined;
 }) {
   const [query, setQuery] = useState("");
+  const [mode, setMode] =
+    useState<NonNullable<Types["SearchRequest"]["mode"]>>("keyword");
   const [source, setSource] = useState<Types["SearchRequest"]["source"]>("all");
   const [response, setResponse] = useState<Types["SearchResponse"]>();
   const [error, setError] = useState("");
@@ -36,7 +38,7 @@ export default function EvidenceSearch({
     try {
       const reply = await api.POST("/api/v1/search", {
         headers: { Authorization: "Bearer " + access() },
-        body: { query: query.trim(), source },
+        body: { query: query.trim(), source, mode },
       });
       if (reply.data) setResponse(reply.data);
       else
@@ -96,8 +98,26 @@ export default function EvidenceSearch({
               <option value="job">Job requirements</option>
             </select>
           </label>
+          <label className="wide">
+            Search method
+            <select
+              value={mode}
+              onChange={(e) => {
+                setMode(e.target.value as typeof mode);
+                clear();
+              }}
+            >
+              <option value="keyword">Keywords</option>
+              <option value="semantic">Related meaning · MiniLM</option>
+              <option value="hybrid">Hybrid · Keywords and MiniLM</option>
+            </select>
+          </label>
           <div className="wide career-heading">
-            <small>All keywords must appear together in one field.</small>
+            <small>
+              {mode === "keyword"
+                ? "All keywords must appear together in one field."
+                : "Local suggestions may miss terms or match negated claims. Verify the excerpt."}
+            </small>
             <button type="submit" className="primary" disabled={!query.trim()}>
               <Search size={16} />
               Search
@@ -110,13 +130,23 @@ export default function EvidenceSearch({
           {error}
         </p>
       )}
+      {response?.fallback && (
+        <p className="job-warning">
+          Using keywords.{" "}
+          {response.fallback === "busy"
+            ? "The local model is busy."
+            : response.fallback === "limit"
+              ? "The search exceeded the local budget. Try one source."
+              : "MiniLM is unavailable. Check the local model installation."}
+        </p>
+      )}
       <p role="status">
         {busy
           ? "Searching…"
           : response?.insufficient
             ? "No matching evidence. Try fewer keywords or a different source."
             : response
-              ? `Showing ${response.results.length} of up to 5 keyword matches`
+              ? `${response.results.length} results · ${response.mode === "lexical-v1" ? "Keywords" : response.mode === "hybrid" ? "Hybrid · MiniLM" : "Related meaning · MiniLM"}`
               : ""}
       </p>
       {response?.results.map((c) => (

@@ -1428,6 +1428,12 @@ export interface components {
         };
         /** SearchRequest */
         SearchRequest: {
+            /**
+             * Mode
+             * @default keyword
+             * @enum {string}
+             */
+            mode: "keyword" | "semantic" | "hybrid";
             /** Query */
             query: string;
             /**
@@ -1439,14 +1445,18 @@ export interface components {
         };
         /** SearchResponse */
         SearchResponse: {
+            /** Fallback */
+            fallback?: ("limit" | "busy" | "unavailable") | null;
             /** Insufficient */
             insufficient: boolean;
             /**
              * Mode
              * @default lexical-v1
-             * @constant
+             * @enum {string}
              */
-            mode: "lexical-v1";
+            mode: "lexical-v1" | "semantic" | "hybrid";
+            /** Model Revision */
+            model_revision?: string | null;
             /** Results */
             results: components["schemas"]["Citation"][];
         };

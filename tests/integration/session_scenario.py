@@ -446,6 +446,18 @@ def profiles(first, second):
         assert expected[hit["start"] : hit["end"]] == hit["excerpt"]
         assert "ongoing" in hit["label"] + hit["excerpt"]
     alias = check("search", 200, {"query": "postgresql"})["results"]
+    check("search", 422, {"query": "parser", "mode": "remote"})
+    for mode in ("semantic", "hybrid"):
+        request = {"query": "PostgreSQL", "mode": mode, "source": "profile"}
+        assert check("search", 200, request, user=second)["insufficient"]
+        reply = check("search", 200, request)
+        assert reply["results"][0]["excerpt"] == "PostgreSQL"
+        assert all(hit["source"] == "profile" for hit in reply["results"])
+        if reply["fallback"]:
+            assert reply["mode"] == "lexical-v1"
+        else:
+            assert reply["mode"] == mode and reply["model_revision"]
+        print("PASS private retrieval", mode, reply["mode"])
     assert {h["source"] for h in alias} == {"profile", "job"}
     post = check("jobs/" + job_id, 200)
     job_hit = next(h for h in alias if h["source"] == "job")

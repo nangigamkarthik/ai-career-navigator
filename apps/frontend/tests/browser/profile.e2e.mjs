@@ -212,6 +212,17 @@ test("save, review and revisit career facts without promoting planned work", asy
     await keywords.fill("UnlistedSkill");
     await keywords.press("Enter");
     await expect(search.getByText(/No matching evidence/)).toBeVisible();
+    await search.getByLabel("Search in").selectOption("profile");
+    await search.getByLabel("Search method").selectOption("hybrid");
+    await keywords.fill("PostgreSQL");
+    await button("Search").click();
+    await expect(
+      search.getByText("Confirmed fact", { exact: true }),
+    ).toBeVisible({ timeout: 12000 });
+    await expect(search.getByRole("status")).toContainText(
+      process.env.EXPECT_MINILM === "1" ? "Hybrid · MiniLM" : "Keywords",
+    );
+    await search.screenshot({ path: info.outputPath("hybrid.png") });
     await button("Account settings").click();
     await button("Resumes").click();
     await page.getByRole("button", { name: /PDF .*Ready/ }).click();

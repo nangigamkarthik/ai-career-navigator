@@ -119,3 +119,9 @@ Claimed by Codex as sole integrator after V41. Scope includes backend retrieval,
 Completed locally on 2026-12-28. [Results](TESTING.md) and [learning lab](learning/05-search.md).
 
 Suggested R50b for Phase 5.2 covers a license-reviewed local embedding candidate and comparison against the same labeled passages. Retain keyword fallback and owner isolation. Career paths, progress and generated assistant responses remain later R50 work.
+
+## Phase 5.2 · R50b
+
+Claimed by Codex as sole integrator after R50a. Scope covers retrieval, local model setup, locked dependencies, Compose API mount, generated contracts, search UI, benchmark, tests, Git publication and learning docs.
+
+Implemented the [three-way comparison](learning/05-semantic.md). See [verification](TESTING.md). Suggested R50c for Phase 5.3 covers career path comparison using reviewed facts and explicit gaps. Learning progress and generated assistant responses remain separate increments.

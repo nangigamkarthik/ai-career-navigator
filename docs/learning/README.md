@@ -23,7 +23,7 @@ The goal is to explain a design, predict what will happen when it fails, and pro
 | 4.1 · Factual proposals | Model adapters, structured output, evidence, fallback and concurrent review | [Reject an invented metric and trace a stale decision](04-tailoring.md) |
 | 4.2 · Approval and PDF | Transactions, version history, job leases and text layout | [Race two approvals and reopen the first version](04-approval.md) |
 | 5.1 · Evidence search | Lexical ranking, sliding windows, owner scoping, Recall@5 and MRR | [Trace a keyword match and explain a missed paraphrase](05-search.md) |
-| 5 · Planned retrieval extensions | Embeddings, cosine similarity, rank fusion and context windows | Compare against the same lexical baseline |
+| 5.2 · Local semantic search | Embeddings, masked pooling, cosine similarity, rank fusion and fallback | [Reproduce the three-way comparison](05-semantic.md) |
 | 6 · Product workflows | State machines, forms, cache invalidation and analytical denominators | Trace one status change from board to table and response rate |
 | 7 · Evaluation | Frozen datasets, baselines, percentiles, retries, tracing and cost | Compare two methods on identical cases and explain a quality versus latency trade-off |
 | 8 · Readiness | Threat modeling, test pyramid, accessibility, load profiles and failure recovery | Diagnose a slow request before adding a cache |

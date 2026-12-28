@@ -1,5 +1,7 @@
 # AI Career Navigator & Resume Tailor
 
+**Phase 5.2 · Local semantic search** — Open **Job matching → Search evidence → Search method** to compare Keywords, Related meaning and Hybrid. To enable the optional CPU model on a new clone, run `python apps/backend/app/retrieval/model.py` from the repository root before starting Compose. [Setup](docs/DEPLOYMENT.md) · [Experiment and study notes](docs/learning/05-semantic.md). Keywords work without a model.
+
 **Phase 5.1 · Private evidence search** — [Sign in](http://127.0.0.1:3210/login), open **Job matching → Search evidence**, then try **Postgres**. Filter by source and open **Source details** to check the excerpt. [Walkthrough and benchmark](docs/learning/05-search.md).
 
 **Phase 4.2 · Approved resumes** — [Sign in](http://127.0.0.1:3210/login), open **Job matching** and select a comparison. Choose **Create suggestions**, review every edit, then **Approve and save version**. Reopen versions on that comparison and choose **Download PDF**. [Follow the guided exercise](docs/learning/04-approval.md). Classic supports a limited Latin character set. Keep a local copy before deleting linked sources.

@@ -2126,6 +2126,16 @@
       "SearchRequest": {
         "additionalProperties": false,
         "properties": {
+          "mode": {
+            "default": "keyword",
+            "enum": [
+              "keyword",
+              "semantic",
+              "hybrid"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
           "query": {
             "maxLength": 160,
             "minLength": 1,
@@ -2152,15 +2162,46 @@
       },
       "SearchResponse": {
         "properties": {
+          "fallback": {
+            "anyOf": [
+              {
+                "enum": [
+                  "limit",
+                  "busy",
+                  "unavailable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback"
+          },
           "insufficient": {
             "title": "Insufficient",
             "type": "boolean"
           },
           "mode": {
-            "const": "lexical-v1",
             "default": "lexical-v1",
+            "enum": [
+              "lexical-v1",
+              "semantic",
+              "hybrid"
+            ],
             "title": "Mode",
             "type": "string"
+          },
+          "model_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Revision"
           },
           "results": {
             "items": {

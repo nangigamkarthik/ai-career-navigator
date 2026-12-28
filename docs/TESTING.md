@@ -1,5 +1,28 @@
 # Testing and evidence
 
+## Phase 5.2 · Local MiniLM evaluation
+
+The real-model suite passed 161 tests in both the pinned Linux Python 3.13 image and the local Python 3.11 compatibility environment. [Results](learning/05-semantic.md) matched across both platforms. The [comparison](../apps/backend/tests/test_semantic.py) uses the existing synthetic cases. It checks excerpts, the missed paraphrase, vector validation, fallback, normalization and rank fusion. Linux scored all 13 queries per mode in 0.003 seconds for keywords, 1.101 seconds for semantic and 0.949 seconds for hybrid in a single run after model initialization. These timings exclude database and HTTP work. They do not establish a latency advantage between the model modes.
+
+Frontend formatting, lint, type checking, 31 tests and the production build passed. Reproduce in PowerShell from the repository root. The installer is optional for keyword-only runs. The real-model test skips without the model. No hosted evaluation or large-corpus load test was run.
+
+```powershell
+python apps/backend/app/retrieval/model.py
+docker build --target test -t navigator-tests -f apps/backend/Dockerfile .
+docker run --rm -v "$PWD/.tools/minilm:/models/minilm:ro" navigator-tests python -m pytest -q -s --tb=short
+docker run --rm navigator-tests python -m pytest -q -rs tests/test_semantic.py
+Push-Location apps/frontend
+foreach ($check in @("format","check-format","typecheck","lint","test","build")) {npm.cmd run $check}
+Pop-Location
+$env:BROWSER_CHANNEL="chrome"
+python tests/integration/compose_smoke.py --browser
+.\apps\backend\.venv\Scripts\ruff.exe check apps/backend tests scripts
+.\apps\backend\.venv\Scripts\ruff.exe format --check apps/backend tests scripts
+git diff --cached --check
+```
+
+For the optional local compatibility check I ran `.tools/bin/uv.exe lock --project apps/backend --cache-dir .tools/checkcache` and `python -m pip install --target .tools/minilm-deps --disable-pip-version-check numpy==2.3.5 onnxruntime==1.23.2 tokenizers==0.22.2`. From apps/backend with the compatibility and model dependency directories on PYTHONPATH and NAVIGATOR_MINILM pointing to the verified files, I ran `python export_contract.py`, `npm.cmd --prefix ../frontend run contract` and `python -m pytest -q --tb=short -p no:cacheprovider`. Pip warned of conflicts with unrelated host packages outside the isolated target. Windows emitted a pyreadline3 console disposal warning after the passing run. Use the pinned container for reproducibility.
+
 ## Phase 5.1 · Private retrieval
 
 All 14 Chrome cases passed on the full rerun. The initial mobile journey timed out waiting for resume parsing before search. The rerun used the same timeout without concurrent builds. [Desktop](screenshots/search-desktop.png) and [mobile viewport](screenshots/search-mobile.png) both showed three source types. The browser verified the resume filter, a section reference, and an empty query result. Log sentinel and disposable database cleanup checks passed. Ruff checked 82 files.

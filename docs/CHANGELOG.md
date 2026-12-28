@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 · Phase 5.2
+
+- Added optional on-device MiniLM inference, exact cosine similarity and hybrid rank fusion with keyword fallback. No stored embeddings or change to qualification scores.
+- Added pinned installer, three-way benchmark, [learning exercise](learning/05-semantic.md) and [interview prep](learning/INTERVIEW_PREP.md).
+
 ## 2026-12-28 · Phase 5.1
 
 - Added private keyword search with source filters, exact excerpts, revision details and empty-result guidance under Job matching.

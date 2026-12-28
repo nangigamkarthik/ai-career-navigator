@@ -80,6 +80,8 @@ services:
 
   api:
     <<: *backend
+    volumes:
+      - ./.tools/minilm:/models/minilm:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/live', timeout=2)"]
       interval: 5s
@@ -87,6 +89,7 @@ services:
       retries: 12
     environment:
       APP_PASSWORD: ${APP_PASSWORD:?Missing runtime password}
+      TOKENIZERS_PARALLELISM: "false"
       ACCESS_KEY: ${ACCESS_KEY:?Run scripts/configure.py}
       CSRF_KEY: ${CSRF_KEY:?Run scripts/configure.py}
       LOOPBACK_HTTP: "true"

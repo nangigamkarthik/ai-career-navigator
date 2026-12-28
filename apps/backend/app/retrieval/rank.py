@@ -16,6 +16,7 @@ WIDTH = 320
 
 
 class SearchRequest(Input):
+    mode: Literal["keyword", "semantic", "hybrid"] = "keyword"
     query: str = Field(min_length=1, max_length=160)
     source: Literal["all", "profile", "resume", "job"] = "all"
 
@@ -43,7 +44,9 @@ class Citation(BaseModel):
 
 
 class SearchResponse(BaseModel):
-    mode: Literal["lexical-v1"] = "lexical-v1"
+    mode: Literal["lexical-v1", "semantic", "hybrid"] = "lexical-v1"
+    model_revision: str | None = None
+    fallback: Literal["limit", "busy", "unavailable"] | None = None
     results: list[Citation]
     insufficient: bool
 
@@ -74,7 +77,7 @@ def closest(text, terms, aliases):
     return best
 
 
-def rank(passages, query, aliases):
+def rank(passages, query, aliases, limit=5):
     terms = {word for word, _, _ in tokens(query, aliases)}
     if not terms:
         return SearchResponse(results=[], insufficient=True)
@@ -119,6 +122,6 @@ def rank(passages, query, aliases):
             continue
         results.append(hit)
         seen.add(key)
-        if len(results) == 5:
+        if len(results) == limit:
             break
     return SearchResponse(results=results, insufficient=not results)

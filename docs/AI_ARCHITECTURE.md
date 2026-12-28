@@ -1,6 +1,6 @@
 # AI, retrieval and scoring
 
-Phase 3.1 uses [local heading rules](../apps/backend/app/documents/parse.py). Phase 3.2 adds [coverage scoring](../apps/backend/app/matching/score.py). Phase 4 adds [evidence-based wording](../apps/backend/app/tailoring/propose.py), [optional skill ranking](../apps/backend/app/tailoring/gateway.py), approval and rendering. Phase 5.1 adds [lexical retrieval](../apps/backend/app/retrieval/rank.py). No profile fact is automatically confirmed. Vector ranking and generated answers remain designs.
+Phase 3.1 uses [local heading rules](../apps/backend/app/documents/parse.py). Phase 3.2 adds [coverage scoring](../apps/backend/app/matching/score.py). Phase 4 adds [evidence-based wording](../apps/backend/app/tailoring/propose.py), [optional skill ranking](../apps/backend/app/tailoring/gateway.py), approval and rendering. Phase 5 adds [lexical retrieval](../apps/backend/app/retrieval/rank.py) and optional [semantic and hybrid ranking](../apps/backend/app/retrieval/semantic.py). Generated answers remain planned. Similarity never confirms a fact.
 
 The rank-v1 prompt asks for a permutation of catalog indices. Only the canonical skill names, positions and reviewed priority groups enter the model input. The application limits input to 20 skills and requests at most 128 generated tokens in a 2,048-token context. Invalid output, missing configuration or a timeout uses the original priority ordering. The user reviews each edit. See [ADR 0010](decisions/0010-factual-proposals.md).
 

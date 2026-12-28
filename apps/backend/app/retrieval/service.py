@@ -1,7 +1,8 @@
 import asyncio
 from uuid import UUID
 
-from app.retrieval.rank import TOKEN, Passage, rank
+from app.retrieval.rank import TOKEN, Passage
+from app.retrieval.semantic import search_rank
 
 # Each branch authorizes rows before selecting recent revisions. Use one statement
 # for a consistent view across profile, resume and job data.
@@ -55,7 +56,7 @@ def passages(rows, names):
                     yield Passage(*base, label, "data/" + field, data[field])
 
 
-def retrieve(rows, catalog, query):
+def retrieve(rows, catalog, query, mode):
     names = {s["id"]: s["canonical_name"] for s in catalog}
     aliases = {
         alias.casefold(): s["canonical_name"].casefold()
@@ -63,11 +64,11 @@ def retrieve(rows, catalog, query):
         for alias in s["aliases"]
         if TOKEN.fullmatch(alias) and TOKEN.fullmatch(s["canonical_name"])
     }
-    return rank(passages(rows, names), query, aliases)
+    return search_rank(passages(rows, names), query, aliases, mode)
 
 
 async def search(matching, token, data):
     async with matching.scoped(token) as store:
         rows = (await store.query(CORPUS, source=data.source)).all()
         catalog = await store.catalog()
-    return await asyncio.to_thread(retrieve, rows, catalog, data.query)
+    return await asyncio.to_thread(retrieve, rows, catalog, data.query, data.mode)

@@ -1,5 +1,7 @@
 # System architecture
 
+Phase 5.2 reuses the authenticated SQL corpus. [MiniLM](../apps/backend/app/retrieval/model.py) runs inside the API process on a worker thread after the database transaction. [Ranking](../apps/backend/app/retrieval/semantic.py) uses request-local vectors and exact cosine with optional reciprocal rank fusion. See [ADR 0013](decisions/0013-local-embeddings.md). No new database extension or service.
+
 ## Phase 5.1 · Search
 
 [Search panel](../apps/frontend/src/app/login/evidence-search.tsx) → same-origin proxy → FastAPI matching router → [scoped SQL](../apps/backend/app/retrieval/service.py) → [pure ranking](../apps/backend/app/retrieval/rank.py). The database transaction closes before ranking runs in a thread. Results describe the source revisions read by that transaction. [ADR 0012](decisions/0012-private-retrieval.md) explains the limits.

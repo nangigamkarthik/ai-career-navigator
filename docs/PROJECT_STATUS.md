@@ -1,6 +1,6 @@
 # Project status
 
-**2026-12-28 · Phase 5.1 · Private evidence search**
+**2026-12-28 · Phase 5.2 · Local semantic and hybrid retrieval**
 
 | Area | State |
 | --- | --- |
@@ -8,19 +8,21 @@
 | Completed | Product scope and pilot proposal, technology decisions, system and sequence diagrams, logical schema, v1 contract, AI and security plans, delivery roadmap, task ownership and learning material |
 | Implemented features | Foundation, health probes, local registration, sign-in, session restore, rotation, replay revocation, editable preferences, private account exports, logout, account deletion, career profiles, a skill catalog and selected review snapshots |
 | Resume intake | Local PDF and DOCX parsing, private library, section warnings, source text, draft corrections and removal |
-| Git | Phase 2.1 staged on `codex/i20a-registration`. Phases 2.2 through 5.1 unstaged. Synthetic accounts only |
+| Git | Registration commit 376abb3, workspace through Phase 5.1 at 5395c99, then Phase 5.2 on main. Only synthetic examples belong in version control |
 | Job matching | Review pasted postings, confirm priorities, compare evidence, inspect coverage and revisit dated estimates |
 | Tailoring | Cited skill summaries and contextual bullets, optional local skill ranking, saved decisions and stale evidence checks |
 | Approval | Immutable versions per comparison, text preview and temporary Classic PDF. The template uses the display name and reviewed entries only. Limited Latin font coverage |
-| Search | Owner-scoped keyword retrieval with excerpts from confirmed profile facts, recent approved versions and current reviewed job requirements |
-| Pending | Live model evaluation, semantic retrieval, career paths, assistant and Phases 6–9 |
+| Search | Private keyword, optional semantic and hybrid search over confirmed profile facts, recent approved versions and current reviewed job requirements |
+| Pending | Live Ollama tailoring evaluation, career paths, generated assistant responses and Phases 6–9 |
 | Important decisions | Local modular monolith, PostgreSQL, evidence-backed immutable versions, deterministic estimates, optional local inference, no external processing by default |
 | Known issues | Windows application control blocked the Python virtual environment launcher. Use the Linux test target. npm's primary registry reported a certificate timing error. TLS verification remained enabled using the public Yarn mirror |
 | Technical debt | React lint plugin limits ESLint compatibility to the deprecated 9.x series. Revisit on upgrade. Evaluate resource limits under load. Install no model until license and resource needs are checked |
 | Limits | Loopback only. English heading rules, no OCR or automatic confirmation. Account JSON v1 excludes profiles and resumes. No hosted CI or external deployment |
-| Next task | [R50b](TASKS.md) · Suggested Phase 5.2 semantic retrieval comparison |
+| Next task | [R50c](TASKS.md) · Proposed Phase 5.3 career path comparison |
 
 ## Phase 5 evidence
+
+R50b evaluated a real local MiniLM model. Hybrid retrieved more labeled passages but returned an unsupported suggestion. Keyword search remains the default. See the [experiment](learning/05-semantic.md) and [setup instructions](DEPLOYMENT.md).
 
 R50a uses local lexical matching on migration 0012. The [synthetic benchmark](learning/05-search.md) measured 0.8571 mean Recall@5 and 0.9000 MRR@5. The sample is too small to establish real-world accuracy. See [tests and limits](TESTING.md).
 

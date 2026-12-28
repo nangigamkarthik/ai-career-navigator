@@ -1,5 +1,21 @@
 # Interview prep · Explain decisions with evidence
 
+## Phase 5.2 · Embeddings and hybrid retrieval
+
+**Walk me through one query.** The API loads only records authorized for the live session. A local tokenizer and MiniLM model encode the query and passage windows. The code averages non-padding token vectors, normalizes them, ranks by cosine and optionally combines the results with keyword rankings. Every displayed suggestion points to a source excerpt.
+
+**What is an embedding?** A learned vector describing an input. This model produces 384 coordinates per pooled passage. Similar directions can capture related phrasing without matching words. A vector cannot verify a claim.
+
+**Why mask padding?** Batch inputs have equal lengths. Including padding would let the length of other examples distort the mean. Multiply by the attention mask and divide by the number of included tokens.
+
+**Why normalize?** The dot product of unit vectors equals cosine similarity. Otherwise the vector magnitude also affects the score. Reject nonfinite, zero and incorrectly shaped vectors.
+
+**Why fuse ranks?** Keyword span width and cosine are on different scales. Reciprocal rank fusion adds 1/(60 + position) per channel. Two second places beat one first place. The original literal excerpt is preferred on agreement.
+
+**What was the trade-off?** The Windows synthetic run measured 95.71% hybrid Recall@5 versus 85.71% for keywords. Hybrid returned a suggestion for one of three unsupported queries. Keep keywords as default. Ten answerable cases cannot predict production quality.
+
+**How did you handle privacy and failure?** Score only authorized rows. Use local verified model files. Keep embeddings request-local. Reuse keyword search when the runtime is unavailable, busy or over budget. [Study guide and exercises](05-semantic.md).
+
 ## Phase 5.1 · Private evidence search
 
 **Explain the feature in 30 seconds.** The API derives the owner from the session and queries reviewed evidence. A Python keyword ranker handles catalog aliases and finds compact matches. Results carry the source ID, revision, field and character range. Each result is an excerpt for human review.
@@ -12,7 +28,7 @@
 
 **What did the experiment reveal?** Mean Recall@5 was 85.71% and MRR@5 was 0.90 on ten answerable synthetic queries. Three unsupported queries returned no hits. A negated sentence still matched Python, and a paraphrase failed. Exact offsets establish that a quote is faithful. They cannot establish that the quote answers the question.
 
-**How would you evaluate embeddings?** Freeze passages and labels, test paraphrases and exact technical terms, compare rankings, and repeat cross-owner and deletion tests. Measure memory and latency separately. Embeddings are planned. [Review the worked example](05-search.md).
+**How would you evaluate embeddings?** Freeze passages and labels, test paraphrases and exact technical terms, compare rankings, and repeat cross-owner and deletion tests. Measure memory and latency separately. [Review the keyword baseline](05-search.md).
 
 ## Phase 4.2 · Approval and PDF
 

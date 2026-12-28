@@ -30,6 +30,9 @@ ENV = {
 ENV["COMPOSE_PROJECT_NAME"] = PROJECT
 ENV["WEB_PORT"] = "13210"
 ENV["NAVIGATOR_LOCAL_MODEL"] = ""
+ENV["EXPECT_MINILM"] = (
+    "1" if (ROOT / ".tools/minilm/model_quint8_avx2.onnx").is_file() else "0"
+)
 
 
 def compose(*args, capture=False):

@@ -1,5 +1,7 @@
 # Technology decisions
 
+Phase 5.2 pins NumPy 2.3.5 (BSD), ONNX Runtime 1.23.2 (MIT) and tokenizers 0.22.2 (Apache). Distribution metadata checked locally. The [MiniLM model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) identifies the Apache-2.0 model. Use CPU inference and exact in-memory ranking for this experiment. pgvector, persisted indexes and a full Sentence Transformers runtime remain options for later evaluation. [ADR 0013](decisions/0013-local-embeddings.md).
+
 Phase 4.2 uses [ReportLab 4.4.10](https://pypi.org/project/reportlab/4.4.10/) (BSD) and its bundled Bitstream Vera fonts. Dependencies locked with uv include Pillow 13.0.0 (MIT-CMU) and charset-normalizer 3.5.3 (MIT). License metadata checked locally. [ADR 0011](decisions/0011-approved-versions.md) supersedes the proposed Chromium renderer for Classic.
 
 Phase 4.1 adds no Python or npm dependencies. The [gateway](../apps/backend/app/tailoring/gateway.py) uses Python http.client, Pydantic and [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs). No model weights were installed or evaluated.

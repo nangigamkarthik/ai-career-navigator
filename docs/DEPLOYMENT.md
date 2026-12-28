@@ -1,5 +1,11 @@
 # Deployment plan
 
+## Phase 5.2 · Optional MiniLM setup
+
+Run `python apps/backend/app/retrieval/model.py` from the checkout with internet access. This explicit installer downloads the public tokenizer and quantized ONNX export from the pinned Hugging Face revision. It checks both digests in the [adapter](../apps/backend/app/retrieval/model.py). Use the x86-64 CPU build with AVX2. Allow about 24 MB for the two files plus runtime and working memory. Keep the ignored `.tools/minilm` folder out of Git. Compose mounts only that folder into the API read-only. Restart the API when replacing previously loaded assets.
+
+Without these files, a normal Compose startup still supports keywords. A request for another mode reports fallback. No Hugging Face token or inference API is required. The model is loaded lazily. Use [the test commands](TESTING.md) to verify the actual runtime.
+
 Phase 4.2 requires migration 0012 and matching API, worker, parser and web builds. Use the existing Compose upgrade command. No new service, API key or exposed port is required. The parser container now also handles Classic rendering. Worker downtime delays expired job cleanup and generation. Reopen the approved version and request a new PDF after recovery.
 
 Follow the [quick start](../README.md) including `python scripts/configure.py` on upgrades. It appends missing signing keys and the worker password to the private file without replacing database credentials. The migration runner targets `0011_tailoring`. Rebuild API, worker, parser and web. Use the same loopback host and port for the whole journey. Compose explicitly allows HTTP only for local development. No remote environment is provisioned.

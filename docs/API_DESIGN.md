@@ -4,6 +4,10 @@ The health probes, registration, login, CSRF bootstrap, refresh, logout, prefere
 
 ## Shared conventions
 
+### Phase 5.2 · Retrieval modes
+
+POST `/search` also accepts `mode` of `keyword` (default), `semantic` or `hybrid`. Return the effective mode, optional model revision, fallback reason and cited excerpts. All modes share the same authorized corpus. Related passages are suggestions only.
+
 ### Phase 5.1 · Private evidence search
 
 POST `/search` with bearer and JSON `{query,source}`. Query is 1–160 trimmed characters. Source defaults to `all` or selects `profile`, `resume` or `job`. Return 200 with `mode`, `results` and `insufficient`. Up to five excerpts include source ID, revision, label, field path and zero-based half-open Unicode offsets. No owner override, raw query in the URL, generated answer or stored search history.
