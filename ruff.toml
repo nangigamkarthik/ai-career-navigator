@@ -1,0 +1,3 @@
+# Apply the backend rules to repository-level scripts and integration tests.
+extend = "apps/backend/pyproject.toml"
+target-version = "py313"

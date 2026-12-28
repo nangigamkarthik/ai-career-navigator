@@ -13,16 +13,10 @@ def call(path, data=None, headers=None, *, delete=False, verb=None):
     hdr = {"Origin": "http://127.0.0.1:13210", **(headers or {})}
     if data is not None:
         hdr["Content-Type"] = "application/json"
-    method = (
-        "GET"
-        if data is None and path not in ("auth/logout", "auth/refresh")
-        else "POST"
-    )
+    method = "GET" if data is None and path not in ("auth/logout", "auth/refresh") else "POST"
     if path == "me" and data is not None:
         method = "DELETE" if delete else "PATCH"
-    client.request(
-        verb or method, "/api/v1/" + path, json.dumps(data) if data else None, hdr
-    )
+    client.request(verb or method, "/api/v1/" + path, json.dumps(data) if data else None, hdr)
     result = client.getresponse()
     assert result.getheader("cache-control") == "no-store"
     content = result.read()
@@ -62,9 +56,7 @@ def export_account(bearer, second, password, winner):
     data = {"password": password}
     assert call("me/export", {**data, "owner_id": winner["id"]}, headers)[0] == 422
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
-        submissions = list(
-            pool.map(lambda _: call("me/export", data, headers), range(2))
-        )
+        submissions = list(pool.map(lambda _: call("me/export", data, headers), range(2)))
     assert all(code == 202 for code, _, _ in submissions)
     job = submissions[0][1]["id"]
     assert submissions[1][1]["id"] == job
@@ -86,14 +78,11 @@ def export_account(bearer, second, password, winner):
     assert set(archive) == {"schema_version", "exported_at", "account", "settings"}
     assert set(archive["account"]) == {"id", "email", "role", "created_at"}
     assert (
-        archive["account"]["email"] == winner["email"]
-        and archive["account"]["id"] == winner["id"]
+        archive["account"]["email"] == winner["email"] and archive["account"]["id"] == winner["id"]
     )
     assert archive["settings"] == {**winner["settings"], "revision": winner["revision"]}
     assert password not in str(archive)
-    print(
-        "PASS authenticated export, duplicate submissions, private status and archive"
-    )
+    print("PASS authenticated export, duplicate submissions, private status and archive")
     return download
 
 
@@ -165,9 +154,7 @@ def documents(first, second):
     assert call(path, change, first, verb="PATCH")[0] == 409
 
     def remove(owner, revision):
-        return call(
-            path, headers={**owner, "If-Match": f'"{revision}"'}, verb="DELETE"
-        )[0]
+        return call(path, headers={**owner, "If-Match": f'"{revision}"'}, verb="DELETE")[0]
 
     assert remove(second, draft["revision"]) == 404
     assert remove(first, doc["revision"]) == 409
@@ -190,9 +177,7 @@ def documents(first, second):
         if expected == "failed":
             assert result["error_code"] == "invalid_document"
         if name == "blank.pdf":
-            assert call("documents/" + ref["id"], headers=first)[1]["warnings"] == [
-                "no_text"
-            ]
+            assert call("documents/" + ref["id"], headers=first)[1]["warnings"] == ["no_text"]
     print(
         "PASS local PDF and DOCX, unsafe file, blank fallback, duplicate, ownership, revision and removal"
     )
@@ -240,25 +225,20 @@ def tailoring(first, second, match):
     assert call(route, edit, first, verb="PATCH")[1]["revision"] == 2
     assert call(route, edit, first, verb="PATCH")[0] == 409
     assert (
-        call(route, {"decision": "reject", "revision": 2}, first, verb="PATCH")[1][
-            "changes"
-        ][0]["decision"]
+        call(route, {"decision": "reject", "revision": 2}, first, verb="PATCH")[1]["changes"][0][
+            "decision"
+        ]
         == "reject"
     )
     print("PASS private proposals, fallback, citations, idempotency and decisions")
     approve = path + "/approve"
     assert call(approve, {"revision": 3}, first)[0] == 409
     project = path + "/changes/" + draft["changes"][1]["id"]
-    assert (
-        call(project, {"revision": 3, "decision": "accept"}, first, verb="PATCH")[0]
-        == 200
-    )
+    assert call(project, {"revision": 3, "decision": "accept"}, first, verb="PATCH")[0] == 200
     assert call(approve, {"revision": 3}, first)[0] == 409
     assert call(approve, {"revision": 4}, second)[0] == 404
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
-        results = list(
-            pool.map(lambda _: call(approve, {"revision": 4}, first), range(2))
-        )
+        results = list(pool.map(lambda _: call(approve, {"revision": 4}, first), range(2)))
     assert sorted(r[0] for r in results) == [201, 409], [r[0] for r in results]
     saved = next(r[1] for r in results if r[0] == 201)
     assert saved["number"] == 1 and len(saved["sections"]) == 1
@@ -289,16 +269,12 @@ def tailoring(first, second, match):
     pdf = PdfReader(BytesIO(call(download, headers=first)[1]))
     assert saved["sections"][0]["text"] in pdf.pages[0].extract_text()
     print("PASS competing approvals, private version and extracted PDF")
-    pending = call(
-        "tailorings", data, {**first, "Idempotency-Key": secrets.token_hex(16)}
-    )[1]
+    pending = call("tailorings", data, {**first, "Idempotency-Key": secrets.token_hex(16)})[1]
     return "tailorings/" + pending["id"], version, saved
 
 
 def matching(check, second, snapshot, first):
-    source = (
-        "Title: Posting sentinel 1914\nRequired: Postgres and SQL\nPreferred: Docker"
-    )
+    source = "Title: Posting sentinel 1914\nRequired: Postgres and SQL\nPreferred: Docker"
     check("jobs", 401, user={})
     check("jobs", 422, {"text": source, "owner_id": "forged"})
     job = check("jobs", 201, {"text": source})
@@ -334,9 +310,7 @@ def matching(check, second, snapshot, first):
     assert check("matches", 200, inputs) == result
     check("matches/" + result["id"], 404, user=second)
     assert check("matches/" + result["id"], 200) == result
-    again = check(
-        "matches", 201, {**inputs, "fact_ids": [f["id"] for f in snapshot["facts"]]}
-    )
+    again = check("matches", 201, {**inputs, "fact_ids": [f["id"] for f in snapshot["facts"]]})
     assert again["id"] != result["id"]
     check("jobs/" + confirmed["id"], 409, verb="DELETE", revision=1)
     check("jobs/" + confirmed["id"], 404, user=second, verb="DELETE", revision=2)
@@ -360,9 +334,7 @@ def profiles(first, second):
     check("profile", 422, {**basics(), "owner_id": "foreign"}, verb="PUT")
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         results = list(
-            pool.map(
-                lambda _: call("profile", basics(), first, verb="PUT")[0], range(2)
-            )
+            pool.map(lambda _: call("profile", basics(), first, verb="PUT")[0], range(2))
         )
     assert sorted(results) == [200, 409], results
     assert check("profile", 200, user=second)["facts"] == []
@@ -381,9 +353,7 @@ def profiles(first, second):
     )
     check("profile/confirm", 422, {"revision": 3, "fact_ids": [plan["id"]]})
     assert check("search", 200, {"query": "parser"})["insufficient"]
-    check(
-        "profile/confirm", 404, {"revision": 0, "fact_ids": [plan["id"]]}, user=second
-    )
+    check("profile/confirm", 404, {"revision": 0, "fact_ids": [plan["id"]]}, user=second)
     path = "profile/projects/" + plan["id"]
     check(path, 404, {"revision": 0, "status": "completed"}, second, "PATCH")
     check(path, 404, user=second, verb="DELETE", revision=1)
@@ -396,9 +366,7 @@ def profiles(first, second):
         "end_date": "2023-04-01",
     }
     check("profile/education", 422, education, revision=4)
-    school = check(
-        "profile/education", 201, {**education, "end_date": None}, revision=4
-    )
+    school = check("profile/education", 201, {**education, "end_date": None}, revision=4)
     check(
         "profile/education/" + school["id"],
         422,
@@ -419,14 +387,10 @@ def profiles(first, second):
     )
     check("profile/certifications", 201, {"name": "CS", "issuer": "Test"}, revision=6)
     check("profile/achievements", 201, {"description": "Tested a database"}, revision=7)
-    snapshot = check(
-        "profile/confirm", 201, {"revision": 8, "fact_ids": [plan["id"], skill["id"]]}
-    )
+    snapshot = check("profile/confirm", 201, {"revision": 8, "fact_ids": [plan["id"], skill["id"]]})
     assert snapshot["number"] == 1 and len(snapshot["facts"]) == 2
     assert snapshot["facts"][0]["data"]["status"] == "ongoing"
-    job_id, match_id, (draft_path, version, saved) = matching(
-        check, second, snapshot, first
-    )
+    job_id, match_id, (draft_path, version, saved) = matching(check, second, snapshot, first)
     query = {"query": "parser"}
     check("search", 401, query, user={})
     check("search", 422, {**query, "owner_id": "forged"})
@@ -438,11 +402,7 @@ def profiles(first, second):
     hits = check("search", 200, query)["results"]
     assert {h["source"] for h in hits} == {"profile", "resume"}
     for hit in hits:
-        expected = (
-            "Design parser"
-            if hit["source"] == "profile"
-            else saved["sections"][0]["text"]
-        )
+        expected = "Design parser" if hit["source"] == "profile" else saved["sections"][0]["text"]
         assert expected[hit["start"] : hit["end"]] == hit["excerpt"]
         assert "ongoing" in hit["label"] + hit["excerpt"]
     alias = check("search", 200, {"query": "postgresql"})["results"]
@@ -461,11 +421,7 @@ def profiles(first, second):
     assert {h["source"] for h in alias} == {"profile", "job"}
     post = check("jobs/" + job_id, 200)
     job_hit = next(h for h in alias if h["source"] == "job")
-    assert (
-        post["text"][job_hit["start"] : job_hit["end"]]
-        == job_hit["excerpt"]
-        == "Postgres"
-    )
+    assert post["text"][job_hit["start"] : job_hit["end"]] == job_hit["excerpt"] == "Postgres"
     assert check("search", 200, {"query": "search sentinel 6935"})["insufficient"]
     check("profile/confirm", 409, {"revision": 8, "fact_ids": [skill["id"]]})
     changed = check(path, 200, {"revision": 9, "description": "Updated"}, verb="PATCH")
@@ -481,16 +437,12 @@ def profiles(first, second):
     check(draft_path, 404)
     check(version, 404)
     assert check("search", 200, query)["insufficient"]
-    print(
-        "PASS private search, citations, filters, alias, abstention, edit and cascade"
-    )
+    print("PASS private search, citations, filters, alias, abstention, edit and cascade")
     check("jobs/" + job_id, 204, verb="DELETE", revision=2)
     profile = check("profile", 200)
     assert profile["latest_snapshot"] is None and len(profile["facts"]) == 5
     assert check("profile", 200, user=second)["revision"] == 0
-    print(
-        "PASS all career collections, two owners, competing saves, review and source deletion"
-    )
+    print("PASS all career collections, two owners, competing saves, review and source deletion")
 
 
 def preferences(bearer, password):
@@ -507,10 +459,7 @@ def preferences(bearer, password):
     original = call("me", headers=second)[1]
     assert original["id"] != initial["id"]
     assert (
-        call(
-            "me", {"owner_id": original["id"], "revision": 1, "theme": "dark"}, bearer
-        )[0]
-        == 422
+        call("me", {"owner_id": original["id"], "revision": 1, "theme": "dark"}, bearer)[0] == 422
     )
     barrier = Barrier(2)
 
@@ -568,9 +517,7 @@ def run():
     assert successor != cookie
     assert call("me", headers=bearer)[0] == 401
     assert call(download, headers=bearer)[0] == 401
-    assert (
-        call("me", headers={"Authorization": "Bearer " + new["access_token"]})[0] == 401
-    )
+    assert call("me", headers={"Authorization": "Bearer " + new["access_token"]})[0] == 401
     assert call("auth/refresh", headers={**headers, "Cookie": successor})[0] == 401
     print("PASS concurrent refresh, replay revocation and bearer rejection")
 
@@ -581,9 +528,7 @@ def erasure():
     assert call("auth/register", member)[0] == 201
     grants = [call("auth/login", member) for _ in range(2)]
     assert all(status == 200 for status, _, _ in grants)
-    first, other = [
-        {"Authorization": "Bearer " + g["access_token"]} for _, g, _ in grants
-    ]
+    first, other = [{"Authorization": "Bearer " + g["access_token"]} for _, g, _ in grants]
     assert call("me", {"revision": 1, "theme": "dark"}, other)[0] == 200
     proof = {"password": member["password"], "confirm": True}
     assert call("profile", basics(), first, verb="PUT")[0] == 200
@@ -593,10 +538,7 @@ def erasure():
         {**first, "If-Match": '"1"'},
     )
     assert code == 201
-    assert (
-        call("profile/confirm", {"revision": 2, "fact_ids": [fact["id"]]}, first)[0]
-        == 201
-    )
+    assert call("profile/confirm", {"revision": 2, "fact_ids": [fact["id"]]}, first)[0] == 201
     headers = {**first, "If-Match": '"2"'}
 
     def remove(data=proof, h=headers):
@@ -631,9 +573,7 @@ def erasure():
             == 401
         )
     assert call("auth/login", member)[0] == 401
-    print(
-        "PASS confirmation, reauthentication, stale revision and immediate multi-session denial"
-    )
+    print("PASS confirmation, reauthentication, stale revision and immediate multi-session denial")
 
 
 if __name__ == "__main__":

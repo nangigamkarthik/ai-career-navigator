@@ -30,9 +30,7 @@ ENV = {
 ENV["COMPOSE_PROJECT_NAME"] = PROJECT
 ENV["WEB_PORT"] = "13210"
 ENV["NAVIGATOR_LOCAL_MODEL"] = ""
-ENV["EXPECT_MINILM"] = (
-    "1" if (ROOT / ".tools/minilm/model_quint8_avx2.onnx").is_file() else "0"
-)
+ENV["EXPECT_MINILM"] = "1" if (ROOT / ".tools/minilm/model_quint8_avx2.onnx").is_file() else "0"
 
 
 def compose(*args, capture=False):
@@ -117,22 +115,15 @@ print("Concurrent registration",results)
         == "1"
     )
     for privilege in ("SELECT", "UPDATE", "DELETE"):
-        assert (
-            sql(f"SELECT has_table_privilege('navigator_app','users','{privilege}')")
-            == "f"
-        )
-    assert (
-        sql("SELECT has_column_privilege('navigator_app','users','role','INSERT')")
-        == "f"
-    )
+        assert sql(f"SELECT has_table_privilege('navigator_app','users','{privilege}')") == "f"
+    assert sql("SELECT has_column_privilege('navigator_app','users','role','INSERT')") == "f"
 
 
 def credentials():
     # SET ROLE exercises the same RLS and execution grants as the application.
     def lookup(address):
         return sql(
-            "SET ROLE navigator_app; "
-            f"SELECT count(*) FROM public.login_credential('{address}')"
+            f"SET ROLE navigator_app; SELECT count(*) FROM public.login_credential('{address}')"
         ).splitlines()[-1]
 
     assert lookup("race@example.com") == "1"
@@ -143,9 +134,7 @@ def credentials():
         assert lookup("race@example.com") == "0"
     sql("UPDATE users SET state='active' WHERE email_key='race@example.com'")
     assert lookup("race@example.com") == "1"
-    assert (
-        sql("SELECT has_any_column_privilege('navigator_app','users','SELECT')") == "f"
-    )
+    assert sql("SELECT has_any_column_privilege('navigator_app','users','SELECT')") == "f"
     print("PASS active-only credential lookup and denied direct reads")
 
 
@@ -157,31 +146,18 @@ def session_replay():
     assert sql("SELECT count(*) FROM account_settings WHERE revision=2") == "2"
     assert sql("SELECT count(*) FROM refresh_tokens WHERE used_at IS NOT NULL") == "1"
     assert sql("SELECT count(*) FROM background_jobs") == "1"
+    assert sql("SELECT has_function_privilege('navigator_app','claim_export()','EXECUTE')") == "f"
     assert (
-        sql("SELECT has_function_privilege('navigator_app','claim_export()','EXECUTE')")
+        sql("SELECT has_function_privilege('navigator_worker','login_credential(text)','EXECUTE')")
         == "f"
     )
-    assert (
-        sql(
-            "SELECT has_function_privilege('navigator_worker','login_credential(text)','EXECUTE')"
-        )
-        == "f"
-    )
-    assert (
-        sql("SELECT has_table_privilege('navigator_worker','background_jobs','SELECT')")
-        == "f"
-    )
+    assert sql("SELECT has_table_privilege('navigator_worker','background_jobs','SELECT')") == "f"
     sql((ROOT / "tests/integration/leases.sql").read_text())
     sql((ROOT / "tests/integration/document_leases.sql").read_text())
-    print(
-        "PASS document retry delay, expired lease, exhausted attempts and pending removal"
-    )
+    print("PASS document retry delay, expired lease, exhausted attempts and pending removal")
     print("PASS retry, stale lease fencing, revision cancellation, expiry and sweeping")
     for table in ("sessions", "refresh_tokens", "account_settings", "background_jobs"):
-        assert (
-            sql(f"SELECT has_table_privilege('navigator_app','{table}','SELECT')")
-            == "f"
-        )
+        assert sql(f"SELECT has_table_privilege('navigator_app','{table}','SELECT')") == "f"
 
 
 def reset_api_budget():
@@ -216,9 +192,7 @@ def deletion():
         ("refresh_tokens", 3),
     ):
         assert sql(f"SELECT count(*) FROM {table}") == str(count)
-    print(
-        "PASS deferred cleanup, recovery, cascade, retention and other-owner isolation"
-    )
+    print("PASS deferred cleanup, recovery, cascade, retention and other-owner isolation")
 
 
 def run():
@@ -244,10 +218,7 @@ assert os.listdir('/run/intake')==['parser.sock']
     registration()
     credentials()
     assert sql("SELECT has_schema_privilege('navigator_app','public','CREATE')") == "f"
-    assert (
-        sql("SELECT has_table_privilege('navigator_app','alembic_version','UPDATE')")
-        == "f"
-    )
+    assert sql("SELECT has_table_privilege('navigator_app','alembic_version','UPDATE')") == "f"
     probe("ready", 200, "ready")
     # Simulate an older release in the isolated fixture. No application schema is modified.
     sql("UPDATE alembic_version SET version_num = 'older_fixture'")
@@ -261,34 +232,15 @@ assert os.listdir('/run/intake')==['parser.sock']
     assert sql("SELECT count(*) FROM users") == "1"
     probe("ready", 200, "ready")
     session_replay()
-    assert (
-        sql("SET ROLE navigator_app; SELECT count(*) FROM profile_facts").splitlines()[
-            -1
-        ]
-        == "0"
-    )
+    assert sql("SET ROLE navigator_app; SELECT count(*) FROM profile_facts").splitlines()[-1] == "0"
     deletion()
     assert sql("SELECT count(*) FROM job_descriptions") == "0"
     assert sql("SELECT count(*) FROM match_analyses") == "0"
     assert sql("SELECT count(*) FROM documents") == "3"
-    assert (
-        sql("SELECT count(*) FROM documents WHERE state='failed' AND content IS NULL")
-        == "1"
-    )
-    assert (
-        sql("SET ROLE navigator_app; SELECT count(id) FROM documents").splitlines()[-1]
-        == "0"
-    )
-    assert (
-        sql("SELECT has_table_privilege('navigator_worker','documents','SELECT')")
-        == "f"
-    )
-    assert (
-        sql(
-            "SELECT has_column_privilege('navigator_app','documents','content','SELECT')"
-        )
-        == "f"
-    )
+    assert sql("SELECT count(*) FROM documents WHERE state='failed' AND content IS NULL") == "1"
+    assert sql("SET ROLE navigator_app; SELECT count(id) FROM documents").splitlines()[-1] == "0"
+    assert sql("SELECT has_table_privilege('navigator_worker','documents','SELECT')") == "f"
+    assert sql("SELECT has_column_privilege('navigator_app','documents','content','SELECT')") == "f"
     assert sql("SELECT count(*) FROM profiles") == "1"
     assert sql("SELECT count(*) FROM profile_facts") == "5"
     assert sql("SELECT count(*) FROM profile_snapshots") == "0"
@@ -347,9 +299,7 @@ assert os.listdir('/run/intake')==['parser.sock']
             "CSRF_KEY",
         )
     )
-    print(
-        "PASS migrations, registration, role privileges, persistence, recovery and log checks"
-    )
+    print("PASS migrations, registration, role privileges, persistence, recovery and log checks")
 
 
 if __name__ == "__main__":

@@ -18,8 +18,8 @@ jobs:
       - name: Python checks and OpenAPI drift
         run: |
           docker build --target test -t navigator-tests -f apps/backend/Dockerfile .
-          docker run --rm -v "$PWD:/source:ro" navigator-tests ruff check --no-cache /source/apps/backend /source/scripts /source/tests
-          docker run --rm -v "$PWD:/source:ro" navigator-tests ruff format --no-cache --check /source/apps/backend /source/scripts /source/tests
+          docker run --rm -v "$PWD:/source:ro" -w /source navigator-tests ruff check --no-cache apps/backend scripts tests
+          docker run --rm -v "$PWD:/source:ro" -w /source navigator-tests ruff format --no-cache --check apps/backend scripts tests
           docker run --rm navigator-tests
       - name: Frontend and client drift
         working-directory: apps/frontend
