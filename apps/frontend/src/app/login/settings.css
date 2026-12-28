@@ -1,0 +1,422 @@
+.preferences {
+  max-width: 740px;
+  margin: clamp(22px, 5vh, 62px) auto 0;
+  --accent: #126c57;
+}
+.dark .preferences {
+  --accent: #89e0c3;
+}
+.profile-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, #e7f7ef, #d5f1e7);
+  border-radius: 22px 22px 0 0;
+  color: #104b3c;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+}
+.dark .profile-banner {
+  background: linear-gradient(115deg, #183f39, #305d51);
+  color: #e6fff6;
+}
+.profile-banner .landscape {
+  width: 54%;
+}
+.profile-info {
+  position: relative;
+  padding: 27px 36px 30px;
+  width: 63%;
+  overflow-wrap: anywhere;
+}
+.account-badge,
+.format-section label,
+.choice-line,
+.account-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.account-badge {
+  font-weight: 750;
+  font-size: 13px;
+}
+.profile-info h1 {
+  font-size: clamp(26px, 4vw, 32px);
+  margin: 12px 0 6px;
+}
+.profile-info p {
+  font-size: 14px;
+}
+.preferences > form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0 0 22px 22px;
+  padding: 28px 36px 24px;
+  box-shadow: 0 12px 36px #17382a08;
+}
+.preferences legend,
+.format-section label {
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.45px;
+}
+.preferences form p {
+  font-size: 14px;
+  margin: 4px 0;
+  color: var(--muted);
+}
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 26px;
+}
+.theme-choice {
+  position: relative;
+  cursor: pointer;
+  display: block;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+.theme-choice:has(:checked) {
+  background: var(--tint);
+  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--accent);
+}
+.theme-choice:hover {
+  border-color: var(--accent);
+}
+.theme-choice:focus-within {
+  outline: 3px solid #57bba0;
+  outline-offset: 4px;
+}
+.theme-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.mini-page {
+  display: block;
+  position: relative;
+  background: #f0f4f3;
+  border: 1px solid #cad8d4;
+  border-radius: 7px;
+  height: 64px;
+  overflow: hidden;
+}
+.mini-page:before,
+.mini-page:after,
+.mini-page i,
+.mini-page b {
+  position: absolute;
+  content: "";
+  border-radius: 4px;
+}
+.mini-page:before {
+  background: white;
+  inset: 11px 12% -8px;
+  box-shadow: 0 0 0 1px #22443816;
+}
+.mini-page:after {
+  left: 20%;
+  top: 21px;
+  height: 5px;
+  width: 24%;
+  background: #16765b;
+}
+.mini-page i,
+.mini-page b {
+  top: 34px;
+  left: 20%;
+  height: 4px;
+  background: #cbdbd5;
+  width: 56%;
+}
+.mini-page b {
+  top: 44px;
+  width: 40%;
+}
+.dark-sample {
+  background: #122826;
+  border-color: #38544e;
+}
+.dark-sample:before {
+  background: #24433e;
+}
+.dark-sample:after {
+  background: #80ddbd;
+}
+.dark-sample i,
+.dark-sample b {
+  background: #53756c;
+}
+.system-sample {
+  background: linear-gradient(90deg, #eff4f2 50%, #122826 50%);
+}
+.system-sample:before {
+  background: linear-gradient(90deg, white 50%, #24433e 50%);
+}
+.system-sample i {
+  background: linear-gradient(90deg, #cbdbd5 54%, #53756c 54%);
+}
+.system-sample b {
+  background: linear-gradient(90deg, #cbdbd5 75%, #53756c 75%);
+}
+.choice-line {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 5px 3px;
+}
+.choice-check {
+  margin-left: auto;
+  color: var(--accent);
+}
+.format-section,
+.preference-actions {
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  align-items: center;
+}
+.format-section {
+  padding: 24px 0;
+}
+.format-section select {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 10px 12px;
+  color: var(--ink);
+  width: 100%;
+  border-radius: 9px;
+  font-size: 15px;
+}
+.format-section .format-example {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+.preference-actions {
+  padding-top: 20px;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.preferences button {
+  padding: 10px 17px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.preference-actions span {
+  font-size: 14px;
+  color: var(--accent);
+  margin-right: auto;
+}
+.preferences .save-preferences {
+  background: var(--accent);
+  color: var(--surface);
+  border: 1px solid transparent;
+}
+.preferences button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.preferences .account-logout {
+  margin: 14px auto 0;
+  border: 0;
+  background: transparent;
+}
+.preferences .account-logout:hover {
+  text-decoration: underline;
+}
+.preferences .conflict,
+.preferences form [role="alert"] {
+  font-size: 14px;
+  padding: 14px 16px;
+  background: #fff3d8;
+  border-radius: 10px;
+  color: #613e09;
+  margin-bottom: 18px;
+}
+.conflict button {
+  display: block;
+  background: #fff;
+  margin-top: 10px;
+  color: #613e09;
+}
+.account-export {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 0 clamp(16px, 4vw, 36px);
+}
+.account-export summary {
+  padding: 22px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.45px;
+}
+.account-export summary::-webkit-details-marker {
+  display: none;
+}
+.account-export summary svg:first-child {
+  border-radius: 12px;
+  background: var(--tint);
+  padding: 10px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.account-export summary svg:last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.account-export[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.account-export small {
+  display: block;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.account-export form {
+  padding: 16px 0 24px;
+  border-top: 1px solid var(--border);
+  line-height: 1.55;
+}
+.account-export label {
+  display: block;
+  font-size: 14px;
+  font-weight: 750;
+  margin: 14px 0 6px;
+}
+.export-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.export-controls input {
+  background: var(--surface);
+  color: var(--ink);
+  min-width: 0;
+  flex: 1 1 225px;
+  padding: 10px 14px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.account-export .export-note {
+  color: var(--accent);
+  margin: 12px 0;
+  font-weight: 650;
+}
+.account-export form [role="alert"] {
+  margin: 12px 0;
+}
+.account-delete {
+  --danger: #a22d38;
+  --warning: #fff0ef;
+  overflow-wrap: anywhere;
+}
+.dark .account-delete {
+  --danger: #ffb9b3;
+  --warning: #452e30;
+}
+.account-delete summary svg:first-child {
+  color: var(--danger);
+  background: var(--warning);
+}
+.account-delete .delete-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.delete-confirm input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0;
+  accent-color: #a22d38;
+}
+.account-delete .delete-submit {
+  background: var(--danger);
+  color: var(--surface);
+  border-color: transparent;
+}
+.deletion-notice {
+  color: var(--ink);
+  background: var(--tint);
+  padding: 14px 16px;
+  border-radius: 12px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+@media (max-width: 610px) {
+  .preferences {
+    max-width: 460px;
+  }
+  .profile-info {
+    width: 100%;
+    padding: 22px 20px 62px;
+  }
+  .profile-banner .landscape {
+    width: 65%;
+    max-height: 84px;
+    right: -5%;
+    bottom: -8px;
+  }
+  .export-controls button {
+    width: 100%;
+  }
+  .preferences > form {
+    padding: 22px 16px;
+  }
+  .format-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .theme-options {
+    gap: 7px;
+  }
+  .theme-choice {
+    padding: 5px;
+  }
+  .mini-page {
+    height: 55px;
+  }
+  .choice-line {
+    font-size: 13px;
+    justify-content: center;
+    padding: 8px 0 3px;
+    gap: 4px;
+  }
+  .choice-line svg:first-child {
+    display: none;
+  }
+  .choice-check {
+    margin-left: 0;
+  }
+  .preference-actions {
+    flex-wrap: wrap;
+  }
+  .preference-actions span:not(:empty) {
+    width: 100%;
+  }
+  .preference-actions span:empty {
+    display: none;
+  }
+  .preferences button {
+    padding: 10px 13px;
+  }
+}

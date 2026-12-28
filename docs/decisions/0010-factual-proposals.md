@@ -1,0 +1,9 @@
+# 0010 · Restrict local inference to ordering evidence
+
+Phase 4.1 implements A40. A posting describes what an employer wants. It cannot establish that a candidate has a qualification. The server constructs a skills summary and contextual bullets from the selected, confirmed entries of the saved comparison. It puts supported evidence first and keeps project and internship labels. Proposed work is excluded. Original refers to the underlying profile field. Uploads stay unchanged.
+
+The optional [model adapter](../../apps/backend/app/tailoring/gateway.py) can only reorder a list of at most 20 catalog skills within their priority groups. Its input is an index, a canonical skill name and a priority per item. Only a complete permutation of strict integers is accepted. A valid citation attached to an invented sentence could be misleading. Keeping all final wording in the application removes that class of generated claim. The trade-off is less stylistic variety. Up to ten non-skill entries are proposed per draft.
+
+The API validates the owner, latest job revision, latest retained profile review, selected current fact content and confirmation, and any linked upload revision. Reconfirming an unchanged skill advances its revision while preserving the same claim. An owner-specific submission lock guards idempotency and the five-request budget. The worker claims a 30-second lease and sees only the ranking task. The UI explicitly opts in to local ranking. A missing model, invalid response or timeout returns a labelled rules result. No model is installed automatically.
+
+Review is reversible. A saved decision changes only the review revision. The database cascades comparison removal to its drafts. A late completion cannot recreate deleted work. V41 owns final approval, immutable rendering inputs and export.

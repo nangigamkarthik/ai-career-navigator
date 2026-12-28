@@ -1,5 +1,11 @@
 # AI, retrieval and scoring
 
+Phase 3.1 uses [local heading rules](../apps/backend/app/documents/parse.py). Phase 3.2 adds [coverage scoring](../apps/backend/app/matching/score.py). Phase 4 adds [evidence-based wording](../apps/backend/app/tailoring/propose.py), [optional skill ranking](../apps/backend/app/tailoring/gateway.py), approval and rendering. Phase 5.1 adds [lexical retrieval](../apps/backend/app/retrieval/rank.py). No profile fact is automatically confirmed. Vector ranking and generated answers remain designs.
+
+The rank-v1 prompt asks for a permutation of catalog indices. Only the canonical skill names, positions and reviewed priority groups enter the model input. The application limits input to 20 skills and requests at most 128 generated tokens in a 2,048-token context. Invalid output, missing configuration or a timeout uses the original priority ordering. The user reviews each edit. See [ADR 0010](decisions/0010-factual-proposals.md).
+
+The first local implementation uses selected facts from a retained review, optionally requiring matching terms in a reviewed upload. Selected jobs and internships are treated as relevant by user choice. In upload mode the role and employer must both appear. Complete elapsed months are counted after merging overlaps. Education can show a literal qualification match. Location and eligibility remain unknown for manual review. No protected attributes are inferred. See [ADR 0009](decisions/0009-job-matching.md).
+
 ## What counts as evidence
 
 Keep three states distinct. Extracted candidates are editable guesses. Confirmed profile facts are user assertions with stable IDs and source spans. Advice and generated text are proposals. Only confirmed facts may support qualifications. A job requirement establishes employer demand only.

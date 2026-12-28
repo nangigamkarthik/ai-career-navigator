@@ -1,0 +1,80 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Header, Request, Response
+
+from app.identity.router import BODY_ERRORS, ERRORS, Bearer, IdentityRoute
+from app.identity.schemas import Problem
+from app.matching.schemas import Comparison, Job, Match, Posting, Review, Workspace
+from app.matching.service import MatchingService
+from app.retrieval.rank import SearchRequest, SearchResponse
+from app.retrieval.service import search
+
+
+async def service(request: Request) -> MatchingService:
+    return request.app.state.matching
+
+
+Service = Annotated[MatchingService, Depends(service)]
+router = APIRouter(
+    prefix="/api/v1",
+    tags=["matching"],
+    route_class=IdentityRoute,
+    responses={**ERRORS, **BODY_ERRORS, 404: {"model": Problem}, 409: {"model": Problem}},
+)
+
+
+@router.get("/jobs")
+async def workspace(token: Bearer, svc: Service) -> Workspace:
+    return await svc.workspace(token)
+
+
+@router.post("/jobs", status_code=201)
+async def create_job(token: Bearer, data: Posting, response: Response, svc: Service) -> Job:
+    job = await svc.create(token, data)
+    response.headers["Location"] = f"/api/v1/jobs/{job.id}"
+    return job
+
+
+@router.get("/jobs/{id}")
+async def read_job(token: Bearer, id: UUID, svc: Service) -> Job:
+    return await svc.read(token, id)
+
+
+@router.post("/jobs/{id}/revisions", status_code=201)
+async def revise_job(
+    token: Bearer, id: UUID, data: Review, response: Response, svc: Service
+) -> Job:
+    job = await svc.revise(token, id, data)
+    response.headers["Location"] = f"/api/v1/jobs/{job.id}"
+    return job
+
+
+@router.delete("/jobs/{id}", status_code=204)
+async def remove_job(
+    token: Bearer,
+    id: UUID,
+    svc: Service,
+    number: Annotated[str, Header(alias="If-Match", pattern=r'^"[1-9][0-9]{0,9}"$')],
+):
+    await svc.delete(token, id, int(number[1:-1]))
+
+
+@router.post("/matches", status_code=201, responses={200: {"model": Match}})
+async def compare_job(token: Bearer, data: Comparison, response: Response, svc: Service) -> Match:
+    match, created = await svc.evaluate(token, data)
+    if created:
+        response.headers["Location"] = f"/api/v1/matches/{match.id}"
+    else:
+        response.status_code = 200
+    return match
+
+
+@router.get("/matches/{id}")
+async def read_match(token: Bearer, id: UUID, svc: Service) -> Match:
+    return await svc.result(token, id)
+
+
+@router.post("/search")
+async def search_evidence(token: Bearer, svc: Service, data: SearchRequest) -> SearchResponse:
+    return await search(svc, token, data)

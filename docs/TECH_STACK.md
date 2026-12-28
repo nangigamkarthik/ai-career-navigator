@@ -1,5 +1,11 @@
 # Technology decisions
 
+Phase 4.2 uses [ReportLab 4.4.10](https://pypi.org/project/reportlab/4.4.10/) (BSD) and its bundled Bitstream Vera fonts. Dependencies locked with uv include Pillow 13.0.0 (MIT-CMU) and charset-normalizer 3.5.3 (MIT). License metadata checked locally. [ADR 0011](decisions/0011-approved-versions.md) supersedes the proposed Chromium renderer for Classic.
+
+Phase 4.1 adds no Python or npm dependencies. The [gateway](../apps/backend/app/tailoring/gateway.py) uses Python http.client, Pydantic and [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs). No model weights were installed or evaluated.
+
+Phase 3.1 locks [pypdf 7.4.2](https://pypi.org/project/pypdf/7.4.2/) (BSD-3-Clause), [python-multipart 0.0.37](https://pypi.org/project/python-multipart/0.0.37/) (Apache-2.0) and [defusedxml 0.7.1](https://pypi.org/project/defusedxml/0.7.1/) (PSFL). Licenses checked in installed distribution metadata. Python's zipfile and a constrained XML reader handle DOCX input. python-docx and rendering remain prospective. See [ADR 0008](decisions/0008-document-intake.md).
+
 Phase 1 locks the foundation in [uv.lock](../apps/backend/uv.lock) and [package-lock.json](../apps/frontend/package-lock.json). Later rows remain plans for the [product journeys](PRODUCT_REQUIREMENTS.md). Foundation images are pinned by digest. The readiness check uses SQLAlchemy async sessions with psycopg to bound waiting without blocking the FastAPI event loop. Alembic runs synchronously in its own process.
 
 The React ESLint plugin currently installed declares support through ESLint 9. npm flagged 9.39.5 as unsupported. Track replacement or upgrade when compatible. It is a development dependency. Locked versions alone do not establish freedom from vulnerabilities.
@@ -7,6 +13,8 @@ The React ESLint plugin currently installed declares support through ESLint 9. n
 ## Essential for MVP
 
 Phase 2 registration uses argon2-cffi 25.1.0 (MIT) and email-validator 2.4.0 (Unlicense). The lockfile fixes transitive versions. The small two-field form uses native form inputs and the existing typed client. Pydantic enforces the contract. Revisit a form library for repeated profile fields.
+
+Phase 2.2 adds PyJWT 2.15.1 (MIT), PostgreSQL row locks, browser Web Locks and BroadcastChannel. See [the session decision](decisions/0003-sessions.md).
 
 | Choice | Why it earns a place | Cost or alternative |
 | --- | --- | --- |

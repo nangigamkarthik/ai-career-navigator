@@ -1,0 +1,322 @@
+.preferences .career-link {
+  background: #126c57;
+  color: white;
+  border: none;
+  gap: 10px;
+  margin-top: 16px;
+}
+.preferences .career-link:hover {
+  background: #125744;
+}
+.career {
+  --accent: #11634f;
+  margin: 24px auto;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.dark .career {
+  --accent: #89e0c3;
+}
+.career button {
+  gap: 7px;
+  padding: 9px 14px;
+  font-weight: 750;
+}
+.career button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.career .career-back {
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+.career .profile-info {
+  padding: 28px 32px;
+}
+.career .profile-info h1 {
+  font-weight: 800;
+  letter-spacing: -1.1px;
+  line-height: 1.2;
+}
+.career-layout {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  border-radius: 0 0 22px 22px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 36px #17382a08;
+}
+.career nav {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px;
+  gap: 5px;
+  border-right: 1px solid var(--border);
+}
+.career nav button {
+  justify-content: flex-start;
+  gap: 9px;
+  border: 0;
+  padding: 11px 12px;
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 13px;
+}
+.career nav button[aria-current] {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 800;
+}
+.career nav button span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.career nav button:last-child {
+  margin-top: 9px;
+  color: var(--accent);
+}
+.career svg {
+  flex-shrink: 0;
+}
+.career-panel {
+  padding: 30px 34px;
+  background: var(--surface);
+  min-width: 0;
+}
+.career-panel h2 {
+  font-size: 22px;
+  letter-spacing: -0.65px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.career-panel h3 {
+  font-size: 15px;
+  font-weight: 800;
+}
+.career-panel p {
+  margin-top: 7px;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+.career-panel .bio {
+  font-size: 15px;
+  margin: 18px 0;
+}
+.career-heading,
+.career-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.career-heading {
+  justify-content: space-between;
+}
+.career-actions {
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+.career-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+  min-width: 0;
+}
+.career-fields label {
+  font-weight: 750;
+  font-size: 13px;
+}
+.career-fields .wide {
+  grid-column: 1/-1;
+}
+.career-fields input,
+.career-fields select,
+.career-fields textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  border-radius: 9px;
+  margin-top: 6px;
+  display: block;
+  color: var(--ink);
+  background: var(--surface);
+  min-width: 0;
+}
+.career-fields textarea {
+  resize: vertical;
+}
+.career-fields :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.career button.primary {
+  background: var(--accent);
+  color: var(--surface);
+  border: 1px solid transparent;
+}
+.career button.danger {
+  background: #a22d38;
+  color: white;
+}
+.career-tags {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.career-tags span {
+  display: inline-block;
+  max-width: 100%;
+  background: var(--tint);
+  color: var(--accent);
+  padding: 5px 12px;
+  border-radius: 18px;
+  margin: 7px 6px 0 0;
+}
+.career-entry,
+.career-empty {
+  display: block;
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+.career-empty {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  margin-top: 24px;
+  padding: 40px 22px;
+  border-style: dashed;
+}
+.career-empty svg {
+  margin-bottom: 13px;
+  color: var(--accent);
+}
+.career-entry small {
+  display: block;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 750;
+  margin-bottom: 5px;
+}
+.career-entry strong {
+  font-size: 16px;
+}
+.career-entry .fact-meta::first-letter {
+  text-transform: uppercase;
+}
+.career-entry .career-actions {
+  margin-top: 10px;
+}
+.career-entry button {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.check-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  cursor: pointer;
+}
+.check-entry input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.check-entry:has(:checked) {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.check-entry:has(:disabled) {
+  cursor: default;
+}
+.career-message,
+.career-error {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 16px;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 650;
+}
+.career-error {
+  background: #fff3d8;
+  color: #613e09;
+}
+.career-error button {
+  color: var(--ink);
+}
+.career .review-number {
+  color: var(--accent);
+  font-weight: 750;
+}
+@media (max-width: 760px) {
+  .career {
+    margin-top: 12px;
+  }
+  .career-layout {
+    display: block;
+  }
+  .career nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    padding: 12px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .career nav button {
+    font-size: 12px;
+    padding: 9px 7px;
+    gap: 5px;
+  }
+  .career nav button:last-child {
+    margin: 0;
+  }
+  .career .profile-info {
+    width: 100%;
+    padding: 20px 18px 68px;
+  }
+  .career .profile-banner .landscape {
+    bottom: 0;
+    max-height: 75px;
+    width: 64%;
+    right: 0;
+  }
+  .career-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .career-panel {
+    padding: 22px 16px;
+  }
+  .career-fields input,
+  .career-fields textarea,
+  .career-fields select {
+    font-size: 16px;
+  }
+  .career-panel h2 {
+    font-size: 20px;
+  }
+  .career-entry {
+    padding: 14px;
+  }
+  .career-panel button {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+}

@@ -3,6 +3,17 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.identity.credentials import Credential
+
+
+async def find_active_credential(session: AsyncSession, email: str) -> Credential | None:
+    result = await session.execute(
+        text("SELECT user_id, encoded FROM public.login_credential(:email)"),
+        {"email": email},
+    )
+    row = result.one_or_none()
+    return Credential(row.user_id, row.encoded) if row is not None else None
+
 
 async def insert_member(
     session: AsyncSession, user_id: UUID, email: str, password_hash: str

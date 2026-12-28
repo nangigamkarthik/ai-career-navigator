@@ -1,6 +1,14 @@
 # Deployment plan
 
-The foundation and registration run locally. Follow the [quick start](../README.md). The migration runner upgrades the existing local volume through `0002_users`. Rebuild both API and web when changing the contract. Use the configured loopback host and port for the entire registration request. No remote environment is provisioned.
+Phase 4.2 requires migration 0012 and matching API, worker, parser and web builds. Use the existing Compose upgrade command. No new service, API key or exposed port is required. The parser container now also handles Classic rendering. Worker downtime delays expired job cleanup and generation. Reopen the approved version and request a new PDF after recovery.
+
+Follow the [quick start](../README.md) including `python scripts/configure.py` on upgrades. It appends missing signing keys and the worker password to the private file without replacing database credentials. The migration runner targets `0011_tailoring`. Rebuild API, worker, parser and web. Use the same loopback host and port for the whole journey. Compose explicitly allows HTTP only for local development. No remote environment is provisioned.
+
+Phase 4.1 needs no model installation. Leave `NAVIGATOR_LOCAL_MODEL` empty for offline rules. For optional ranking, use a trusted, offline Ollama host with an already installed license-reviewed model. Set that model's local name in the private environment file and recreate the worker. The fixed Docker Desktop endpoint is `host.docker.internal:11434/api/generate`. The app cannot verify whether a host service forwards data. Do not enable this setting for a remote-backed service. No public listener is needed for the default path. The user also opts in on each new request. Unavailable ranking falls back to rules.
+
+Each disposable integration run uses a random `navigator-check-*` project. Teardown removes its containers, network and test volumes. The built API and web images may remain. Images share layers, so adding the sizes of their tags can overstate actual usage. Inspect `docker system df` and `docker image ls --filter "reference=navigator-check-*"`. The persistent application's PostgreSQL volume is separate.
+
+The parser has no network, host mounts or application secrets. A named volume carries the Unix socket only. The worker waits for parser startup. The API can accept work while processing is offline. A healthy readiness probe checks the database and schema only. Verify parsing with the [synthetic journey](learning/03-documents.md). If jobs stall, check worker and parser status, restore both services and check the library before resubmitting.
 
 ## Local preflight
 
@@ -17,14 +25,12 @@ flowchart LR
     DB[(PostgreSQL)] -->|Healthy| M[Migration runner]
     M -->|Exit success| API
     API --> DB
-    API --> Files[(Private files)]
     W[Worker from Phase 2] --> DB
-    W --> Files
-    W --> S[Isolated conversion]
+    W -->|Unix socket| S[Isolated resume parser]
     W --> L[Optional local inference]
 ```
 
-1. [configure.py](../scripts/configure.py) creates three random passwords on first use and prints the path to `local.env` under the user's local app data or `~/.config/career-navigator`. Preserve this file. Do not print expanded Compose configuration or share database credentials. Local environment variables override values in the file. See [.env.example](../.env.example).
+1. [configure.py](../scripts/configure.py) creates four random passwords and two keys on first use and prints the path to `local.env` under the user's local app data or `~/.config/career-navigator`. Preserve this file. Do not print expanded Compose configuration or share database credentials. Local environment variables override values in the file. See [.env.example](../.env.example).
 2. `WEB_PORT` defaults to 3210 on loopback. The browser uses relative paths. Only the Next.js server knows the internal API URL. The database has no published port. API settings allow `LOG_LEVEL` of info, warning or error and `PROBE_TIMEOUT` of 0.1 to 1.8 seconds, default 1.5. The remaining time leaves room for response processing.
 3. PostgreSQL 18 uses a named volume mounted at `/var/lib/postgresql`. Role initialization runs only for a fresh data directory. Never replace credentials independently of the stored roles. Alembic uses its own login. The API receives only the runtime password. Local Docker administrators remain trusted. Use managed secrets before any shared deployment.
 4. Compose waits for database health, migration success and API liveness. See [Compose dependency conditions](https://docs.docker.com/compose/how-tos/startup-order/). Check `docker compose --env-file $cfg ps -a`. An exited migration with code 0 is expected. Allow the web process to finish starting. A 503 from readiness means check the database or migration revision. A 502 means check the internal API connection.
@@ -32,7 +38,7 @@ flowchart LR
 
 The frontend Docker build uses the public Yarn registry mirror with npm integrity hashes because the npm endpoint returned a certificate timing error on the initial host. Set `--build-arg NPM_REGISTRY=https://registry.npmjs.org` on `docker compose --env-file $cfg build web` to use the npm registry when available. Keep TLS verification enabled.
 
-Workers, private files, inference and conversion in the diagram belong to future phases.
+The one-shot `worker-role` service uses the database administrator login to run [worker.sql](../infrastructure/docker/db/worker.sql) on both new and existing volumes before Alembic. It creates the login only if absent. Both `worker-role` and `migrate` should exit with code 0. The ongoing account worker receives only its own password. The API readiness endpoint covers the database and schema. Test worker processing via the isolated export and erasure journeys. A running worker logs an overdue cleanup warning after 24 hours. A stopped worker cannot report its own outage. Separate file storage, inference and conversion remain planned.
 
 ## Release and recovery
 

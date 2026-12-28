@@ -1,0 +1,88 @@
+.preferences .career-link + .career-link {
+  margin-left: 8px;
+}
+.resumes {
+  max-width: 990px;
+}
+.resumes .career-layout {
+  grid-template-columns: 255px minmax(0, 1fr);
+}
+.resumes .library-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 12px 12px 4px;
+}
+.resumes nav button span {
+  margin: 0;
+  text-align: left;
+}
+.resumes nav small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.resumes .drop {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.resumes .drop h3 {
+  font-size: 18px;
+  max-width: 100%;
+}
+.resumes .retention,
+.resumes summary {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.resumes summary {
+  cursor: pointer;
+  margin-top: 6px;
+}
+.resumes .career-notice {
+  margin: 0 0 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--accent);
+}
+.resumes .career-error {
+  color: #613e09;
+  background: #fff3d8;
+}
+.resumes p.career-notice {
+  margin-top: 12px;
+}
+.resumes .career-fields label {
+  font-size: 15px;
+}
+.resumes .wide {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .resumes .library-count {
+    grid-column: 1/-1;
+  }
+  .resumes nav button:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .resumes nav {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .resumes .drop {
+    padding: 28px 14px;
+  }
+}
+@media (max-width: 420px) {
+  .preferences .career-link {
+    font-size: 12px;
+    padding: 10px;
+    gap: 4px;
+  }
+}

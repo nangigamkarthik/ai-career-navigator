@@ -1,0 +1,229 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+
+test("save, review and revisit career facts without promoting planned work", async ({
+  page,
+}, info) => {
+  test.skip(
+    process.env.DISPOSABLE_REGISTRATION !== "1",
+    "Disposable accounts only",
+  );
+  test.setTimeout(90000);
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const section = (name) =>
+    page
+      .getByRole("navigation", { name: "Profile sections" })
+      .getByRole("button", { name });
+  const email = `test-${randomUUID()}@example.com`;
+  const password = randomUUID();
+  await page.goto("/register");
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await button("Create account").click();
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await button("Sign in").click();
+  await button("Career profile").click();
+  await page.getByLabel("Display name").fill("Alex Example");
+  await page.getByLabel("Target roles").fill("Backend developer, Data analyst");
+  await button("Save profile").click();
+  await button("Manage skills").click();
+  await button("Add skill").click();
+  await page.getByLabel("Search skills").fill("postgres");
+  await page
+    .getByRole("combobox", { name: "Skill", exact: true })
+    .selectOption({ label: "PostgreSQL" });
+  await page.getByLabel("Self-rating").selectOption("3");
+  await button("Save skill").click();
+  await expect(page.getByText("PostgreSQL", { exact: true })).toBeVisible();
+  await section("Projects").click();
+  await button("Add project").click();
+  await page.getByLabel("Project name").fill("Campus planner");
+  await page
+    .getByLabel("Description")
+    .fill("Design a timetable for study groups.");
+  await button("Save project").click();
+  await button("Review entries").click();
+  await expect(
+    page.getByRole("checkbox", { name: /Campus planner/ }),
+  ).toBeDisabled();
+  await page.getByRole("checkbox", { name: /PostgreSQL/ }).check();
+  await button("Confirm selected (1)").click();
+  await expect(page.getByText(/Review 1 saved/)).toBeVisible();
+  await page.reload();
+  await button("Career profile").click();
+  await expect(
+    page.getByRole("heading", { name: "Alex Example" }),
+  ).toBeVisible();
+  await section("Projects").click();
+  await button("Edit").click();
+  await page.getByLabel("Project status").selectOption("ongoing");
+  await page
+    .getByLabel("Description")
+    .fill("Building a timetable for study groups.");
+  await button("Save project").click();
+  await button("Review entries").click();
+  await page.getByRole("checkbox", { name: /Campus planner/ }).check();
+  await page.getByRole("checkbox", { name: /PostgreSQL/ }).check();
+  await button("Confirm selected (2)").click();
+  await expect(page.getByText(/Review 2 saved/)).toBeVisible();
+  await expect(page.getByText("2 of 2 entries confirmed")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: info.outputPath("profile.png"),
+    fullPage: true,
+  });
+  await section("Education").click();
+  await button("Add education").click();
+  await page.getByLabel("Institution").fill("Test College");
+  await page.getByLabel("Qualification").fill("BSc");
+  await page.getByLabel("Start date").fill("2024-04-01");
+  await page.getByLabel("End date").fill("2023-04-01");
+  await button("Save education").click();
+  await expect(page.locator("form").getByRole("alert")).toContainText(
+    "End date must be",
+  );
+  await button("Cancel").click();
+  await section("Projects").click();
+  await button("Remove").click();
+  await button("Remove permanently").click();
+  await expect(page.getByText("Entry removed.")).toBeVisible();
+  await button("Account settings").click();
+  if (process.env.SYNTHETIC_RESUME) {
+    await button("Resumes").click();
+    await expect(button("Choose file")).toBeEnabled();
+    const input = page.getByLabel("Resume file");
+    await input.setInputFiles({
+      name: "demo.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("synthetic"),
+    });
+    await expect(page.getByText(/Choose a nonempty/)).toBeVisible();
+    await input.setInputFiles({
+      name: "synthetic.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(process.env.SYNTHETIC_RESUME, "base64"),
+    });
+    await button("Upload and review").click();
+    const skills = page.getByRole("textbox", { name: "Skills", exact: true });
+    await expect(skills).toHaveValue("Python and SQL", { timeout: 20000 });
+    await skills.fill("Python and PostgreSQL");
+    await button("Save corrections").click();
+    await expect(page.getByText(/Draft saved/)).toBeVisible();
+    await page.reload();
+    await button("Resumes").click();
+    await page.getByRole("button", { name: /PDF .*Ready/ }).click();
+    await expect(skills).toHaveValue("Python and PostgreSQL");
+    await page.locator("summary").first().click();
+    await expect(
+      page.getByText("Python and SQL", { exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: info.outputPath("resumes.png"),
+      fullPage: true,
+    });
+    await button("Account settings").click();
+    await button("Job matching").click();
+    await page
+      .getByLabel("Job description")
+      .fill(
+        "Title: Data analyst\nCompany: Example Studio\nRequired: Postgres and SQL\nDocker",
+      );
+    await button("Review requirements").click();
+    await page.getByLabel("Priority 3").selectOption("preferred");
+    await button("Confirm requirements").click();
+    await page.getByLabel("Resume source").selectOption({ index: 1 });
+    await page.getByRole("checkbox", { name: /PostgreSQL/ }).check();
+    await button("Compare evidence").click();
+    await button("Create suggestions").click();
+    await expect(page.getByText("Skills include PostgreSQL.")).toBeVisible({
+      timeout: 15000,
+    });
+    await button("Reject").click();
+    await expect(button("Reject")).toHaveAttribute("aria-pressed", "true");
+    await button("Accept").click();
+    await expect(button("Accept")).toHaveAttribute("aria-pressed", "true");
+    await page.screenshot({
+      path: info.outputPath("tailoring.png"),
+      fullPage: true,
+    });
+    await expect(page.getByText("38.46%", { exact: true })).toHaveCount(2);
+    await expect(page.getByText("missing", { exact: true })).toHaveCount(2);
+    await expect(page.getByText(/does not predict shortlisting/)).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: info.outputPath("matching.png"),
+      fullPage: true,
+    });
+    await page.reload();
+    await button("Job matching").click();
+    await page.getByRole("button", { name: /38.46%/ }).click();
+    await expect(button("Accept")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(/does not predict shortlisting/)).toBeVisible();
+    await button("Approve and save version").click();
+    const preview = page.getByRole("region", { name: "Approved resume" });
+    await expect(preview).toContainText("Skills include PostgreSQL.");
+    await preview.screenshot({ path: info.outputPath("versions.png") });
+    const downloading = page.waitForEvent("download", { timeout: 30000 });
+    await button("Download PDF").click();
+    const pdf = await downloading;
+    expect(pdf.suggestedFilename()).toBe("resume-v1.pdf");
+    await pdf.saveAs(info.outputPath("resume.pdf"));
+    await button("Create another draft").click();
+    await button("Accept").click({ timeout: 15000 });
+    await button("Approve and save version").click();
+    await expect(preview.locator("option")).toHaveCount(2);
+    await preview.getByRole("combobox").selectOption("1");
+    await expect(preview).toContainText("Skills include PostgreSQL.");
+    await button("Search evidence").click();
+    const keywords = page.getByRole("searchbox", { name: "Keywords" });
+    await keywords.fill("Postgres");
+    await button("Search").click();
+    const search = page.getByRole("region", { name: "Evidence search" });
+    await expect(
+      search.getByText("Confirmed fact", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      search.getByText("Approved resume", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      search.getByText("Job requirement", { exact: true }),
+    ).toBeVisible();
+    await search.screenshot({ path: info.outputPath("search.png") });
+    await search.getByLabel("Search in").selectOption("resume");
+    await button("Search").click();
+    await expect(search.getByRole("article")).toHaveCount(1);
+    await search.getByText("Source details").click();
+    await expect(search.getByText(/sections\/0\/text/)).toBeVisible();
+    await keywords.fill("UnlistedSkill");
+    await keywords.press("Enter");
+    await expect(search.getByText(/No matching evidence/)).toBeVisible();
+    await button("Account settings").click();
+    await button("Resumes").click();
+    await page.getByRole("button", { name: /PDF .*Ready/ }).click();
+    await button("Remove resume").click();
+    await button("Cancel").click();
+    await button("Remove resume").click();
+    await button("Remove permanently").click();
+    await expect(page.getByText("Resume removed.")).toBeVisible();
+    await button("Account settings").click();
+  }
+  await button("Sign out").click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+});

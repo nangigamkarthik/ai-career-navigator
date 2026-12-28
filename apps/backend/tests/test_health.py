@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import Settings
 from app.health import Readiness
-from app.main import create_app, get_readiness
+from app.main import create_app
 
 contracts = Path(__file__).resolve().parents[3] / "packages/api-contracts"
 cases = json.loads((contracts / "probes.json").read_text())
@@ -57,7 +57,7 @@ def test_probe(scenario, expected):
         session.execute.side_effect = slow
 
     app = create_app()
-    app.dependency_overrides[get_readiness] = lambda: Readiness(lambda: session, "head", 0.1)
+    app.state.readiness = Readiness(lambda: session, "head", 0.1)
     started = time.monotonic()
     response = asyncio.run(request(app, "/api/v1/health/ready"))
     assert time.monotonic() - started < 2

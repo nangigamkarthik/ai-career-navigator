@@ -1,5 +1,7 @@
 # Learn by building
 
+**Revision pack** — [Study guide with code links](REVIEW.md) · [Printable guide](../../output/pdf/Career-Navigator-Study-Guide.pdf). Work through one page at a time, then try explaining the example without the answer.
+
 The goal is to explain a design, predict what will happen when it fails, and prove the explanation with a small test. You already know programming fundamentals. Start by connecting them to one user action.
 
 **First study session · 30 minutes** — Spend 10 minutes on the [design lab](00-design-lab.md), 10 drawing the request path from memory, and 10 answering the first four [interview questions](INTERVIEW_PREP.md) aloud. Compare your drawing with [the architecture](../ARCHITECTURE.md). No installation required.
@@ -11,9 +13,17 @@ The goal is to explain a design, predict what will happen when it fails, and pro
 | 0 · Design | Requirements, modularity, ER diagrams, contracts, invariants, trade-offs | [Trace an approval and calculate a score](00-design-lab.md) |
 | 1 · Foundation | HTTP, TypeScript, React rendering, FastAPI, SQLAlchemy sessions, PostgreSQL, Alembic, Compose, CI | [Predict a readiness failure](01-foundation-prep.md) and [trace Refresh through the code](01-request-walkthrough.md) |
 | 2.1 · Registration | Hashing, transactions, concurrency, least privilege and browser tests | [Trace registration and predict the final row count](02-registration.md) |
-| 3 · Intelligence | Text parsing, alias maps, sets, complexity, validation, queues and idempotency | Find why JavaScript falsely matched Java. Write a regression case |
-| 4 · Tailoring | Provider strategy, structured output, provenance, optimistic concurrency and rendering | Reject a fabricated metric and preserve the original bullet |
-| 5 · Retrieval | Embeddings, cosine similarity, lexical ranking, rank fusion, context windows and citations | Compare a keyword query with a paraphrase and inspect recall at five |
+| 2.2 · Sign-in and sessions | Argon2 verification, JWT claims, CSRF, row locks and revocation | [Trace a reload and predict two competing refresh requests](02-login.md) |
+| 2.3 · Account settings | Partial updates, optimistic concurrency, owner isolation and local drafts | [Reproduce a 409 with two tabs](02-settings.md) |
+| 2.4 · Account export | HTTP 202, durable jobs, idempotency, leases, authorization and expiry | [Trace a download and predict a worker crash](02-export.md) |
+| 2.5 · Account deletion | Reauthentication, session revocation, row locks, transactional cleanup and retries | [Predict what happens with the worker stopped](02-deletion.md) |
+| 2.6 · Career profile | Skill IDs, owner isolation, validation, optimistic concurrency and evidence snapshots | [Compare profile revisions with review numbers](02-profile.md) |
+| 3.1 · Resume intake | Multipart requests, bounded parsing, worker leases, source offsets and draft corrections | [Trace a PDF, then try a blank file and two competing edits](03-documents.md) |
+| 3.2 · Job matching | Aliases, source validation, weighted coverage, interval merging and immutable revisions | [Predict 38.46%, then add verified SQL evidence](03-matching.md) |
+| 4.1 · Factual proposals | Model adapters, structured output, evidence, fallback and concurrent review | [Reject an invented metric and trace a stale decision](04-tailoring.md) |
+| 4.2 · Approval and PDF | Transactions, version history, job leases and text layout | [Race two approvals and reopen the first version](04-approval.md) |
+| 5.1 · Evidence search | Lexical ranking, sliding windows, owner scoping, Recall@5 and MRR | [Trace a keyword match and explain a missed paraphrase](05-search.md) |
+| 5 · Planned retrieval extensions | Embeddings, cosine similarity, rank fusion and context windows | Compare against the same lexical baseline |
 | 6 · Product workflows | State machines, forms, cache invalidation and analytical denominators | Trace one status change from board to table and response rate |
 | 7 · Evaluation | Frozen datasets, baselines, percentiles, retries, tracing and cost | Compare two methods on identical cases and explain a quality versus latency trade-off |
 | 8 · Readiness | Threat modeling, test pyramid, accessibility, load profiles and failure recovery | Diagnose a slow request before adding a cache |

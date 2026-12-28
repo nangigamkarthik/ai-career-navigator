@@ -43,9 +43,33 @@
   max-width: none;
 }
 .form-area {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   padding: clamp(32px, 5vw, 62px);
+}
+.account-link {
+  display: block;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 20px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.form-area .heroicon {
+  margin-bottom: 16px;
+}
+@media (max-width: 355px) {
+  header .brand {
+    font-size: 13px;
+    gap: 3px;
+  }
+  header .brand svg {
+    width: 20px;
+  }
 }
 .form-area form,
 .form-area section {

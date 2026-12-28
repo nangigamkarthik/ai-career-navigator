@@ -1,41 +1,55 @@
 import asyncio
-from collections import deque
+import secrets
 from time import monotonic
-from uuid import uuid4
+from uuid import UUID, uuid4
 
-from argon2 import PasswordHasher, Type
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.identity.repository import insert_member
-from app.identity.schemas import Account, Registration
-
-
-class RegistrationBusy(Exception):
-    pass
+from app.identity.credentials import AttemptBudget, check_password
+from app.identity.repository import find_active_credential, insert_member
+from app.identity.schemas import Account, Login, Registration
 
 
 class DuplicateAccount(Exception):
     pass
 
 
-class RegistrationService:
+class IdentityService:
     """Single-process budget for the loopback-only application."""
 
     def __init__(self, sessions: async_sessionmaker[AsyncSession]):
+        from argon2 import PasswordHasher, Type
+
         self.sessions = sessions
         self.hasher = PasswordHasher(type=Type.ID, memory_cost=65536, time_cost=3, parallelism=1)
         self.hash_slots = asyncio.Semaphore(2)
-        self.attempts: deque[float] = deque()
+        self.budget = AttemptBudget()
+        self.dummy_hash = self.hasher.hash(secrets.token_urlsafe(32))
 
-    def reserve(self, now: float) -> None:
-        while self.attempts and now - self.attempts[0] >= 60:
-            self.attempts.popleft()
-        if len(self.attempts) >= 12:
-            raise RegistrationBusy
-        self.attempts.append(now)
+    def _matches(self, encoded: str, password: str) -> bool:
+        from argon2.exceptions import InvalidHashError, VerificationError
+
+        try:
+            return self.hasher.verify(encoded, password)
+        except (InvalidHashError, VerificationError):
+            return False
+
+    async def authenticate(self, data: Login) -> UUID:
+        """Verify credentials only. Session issuance must recheck active state."""
+        self.budget.reserve(monotonic())
+        async with self.sessions() as session:
+            credential = await find_active_credential(session, data.email)
+        async with self.hash_slots:
+            return await asyncio.to_thread(
+                check_password,
+                credential,
+                data.password.get_secret_value(),
+                self.dummy_hash,
+                self._matches,
+            )
 
     async def register(self, data: Registration) -> Account:
-        self.reserve(monotonic())
+        self.budget.reserve(monotonic())
         # Keep expensive work off the event loop and outside the database transaction.
         async with self.hash_slots:
             hashed = await asyncio.to_thread(self.hasher.hash, data.password.get_secret_value())

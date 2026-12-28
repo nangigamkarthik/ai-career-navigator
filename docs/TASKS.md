@@ -31,7 +31,7 @@ F01 precedes any client/server split. F02 and F03 coordinate on the Python depen
 
 ## I20a · Registration
 
-Implemented. All eight Chrome cases passed with the in-memory API, including keyboard behavior and duplicate rejection at both viewport sizes. Standalone PostgreSQL checks passed separately. Run [the combined suite](TESTING.md) to verify the final database count before closing I20a.
+Complete. The [combined suite](TESTING.md) passed with Chrome and real PostgreSQL, including keyboard behavior, duplicate rejection at both viewport sizes and the final database count.
 
 Claimed by Codex on `codex/i20a-registration`. Scope includes the identity module, migration, app wiring and lock, shared contract, web registration page and proxy, Compose configuration, tests and documentation. M1 is complete. Login and session issuance are separate work.
 
@@ -39,7 +39,55 @@ After M1, agree on the registration examples before touching client code. Work i
 
 ## I20b · Login and session issuance
 
+Codex continues as sole integrator for session issuance, rotation, logout, read-only account, browser sign-in and tests. Scope adds `apps/frontend/`, backend lock, migration 0004, `scripts/configure.py`, Compose and shared documentation. Keep Phase 2.1 in the index and all I20b work in the working tree.
+
+Complete locally. The first increment covered contract examples, a restricted credential lookup, verification policy, backend wiring and tests in `packages/api-contracts/`, `apps/backend/`, `tests/integration/` and related docs. The session increment passed the [combined suite](TESTING.md) including concurrent refresh and two-tab sign-out. I20a is staged and I20b is unstaged by request.
+
 Depends on I20a. Define login, CSRF and session grant fixtures first. Work in the identity module, migrations, contracts, frontend auth and test paths. Provide a narrowly scoped credential lookup without table-wide access, Argon2 verification, generic failure responses, bounded attempts and short-lived access with revocable refresh sessions. Require tests for nonexistent, disabled and invalid accounts, expired grants and secure cookie settings before exposing sign-in. Rotation, logout and replay handling must work before enabling persistent sessions.
+
+## I20c · Account preferences
+
+Claimed by Codex as sole integrator after I20b passed. Scope includes identity and migration 0005, the shared API contract, signed-in settings UI and proxy, unit and integration tests, study materials and docs. Phase 2.1 stays staged. Later work stays unstaged.
+
+Complete locally. GET and PATCH `/me` support the signed-in theme and regional format. Migration 0005, two-owner isolation, simultaneous edits, stale-draft recovery and persistence after reload passed the [combined tests](TESTING.md).
+
+## I20d · Account export
+
+Claimed by Codex as sole integrator after I20c passed. Scope covers the export contract and client, identity and export modules, migration 0006, worker and Compose configuration, signed-in UI and proxy, synthetic tests, docs and study notes. Preserve the I20a index. Account deletion is a separate increment.
+
+Complete locally on 2026-12-24. The [combined checks](TESTING.md) passed for password confirmation, authorization, duplicate submission, crash recovery, revision cancellation, file contents, expiry and cleanup. See the [learning lab](learning/02-export.md).
+
+## I20e · Account deletion
+
+Claimed by Codex as sole integrator after I20d passed. Scope covers identity, migration 0007, the existing worker, API contract and generated types, settings and sign-in, proxy, synthetic tests, docs and learning notes. Preserve the I20a index. Test retries, pending exports, retention and isolation with disposable synthetic accounts. See [data retention](DATABASE_DESIGN.md).
+
+Complete locally on 2026-12-24. I20e finishes the identity epic. The [combined tests](TESTING.md) passed for cancellation, deliberate confirmation, immediate revocation, owner isolation, transactional cleanup, retries and marker expiry. P21 is ready to split into profile tickets.
+
+## P21 · Phase 2.6 career profile and skill catalog
+
+Claimed by Codex as sole integrator after I20e passed. Scope includes the profile module and migration 0008, shared identity guards, OpenAPI and generated types, signed-in profile editor and proxy, catalog, owner-scoped manual facts and snapshots, synthetic tests, project docs and study notes. Preserve the I20a index. Follow the R2 profile contract. Document ingestion remains D30.
+
+Complete locally on 2026-12-24. [Verification](TESTING.md) covers six manual collections, the skill catalog, explicit review, status preservation, stale edits, date errors, isolation and deletion. Next is D30, starting with a bounded document intake contract.
+
+## D30 · Phase 3.1 resume intake
+
+Claimed by Codex as sole integrator after P21. Scope includes the Document and JobRef contracts, backend documents, guards, worker, migration 0009, dependency lock, Dockerfile and Compose isolation, generated types, signed-in resume review, proxy, synthetic tests, README and docs. Preserve the I20a index. J31 remains separate.
+
+Suggested eventual commit — `feat(documents): isolate resume intake and preserve editable source-backed drafts`.
+
+Complete locally on 2026-12-25. [Verification](TESTING.md) covers isolated parsing, owner-only review, source retention, removal, replay, lease recovery and cleanup. [Phase 3.1 lab](learning/03-documents.md). Next is J31, beginning with editable job requirements.
+
+## J31 · Phase 3.2 job review and matching
+
+Claimed by Codex as sole integrator after D30. Scope includes backend matching, migration 0010, identity guard, app wiring, OpenAPI and generated types, signed-in Next.js comparison and proxy, synthetic tests, documentation and learning notes. Preserve the staged I20a checkpoint. Use the v1 policy and confirmed snapshot contract. Tailoring remains A40.
+
+Complete locally on 2026-12-26. [Tests](TESTING.md) passed for reviewed terms, score reproduction, isolation, cleanup and both browser viewports. [Learning notes](learning/03-matching.md). Next is A40.
+
+## A40 · Phase 4.1 evidence-backed tailoring
+
+Claimed by Codex as sole integrator after J31. Scope includes backend tailoring and local gateway, worker, migration 0011, API guards, generated contract, matching review UI, proxy, Compose model setting, tests, docs and learning notes. Preserve I20a staging. Final approval, resume versions and PDF remain V41.
+
+Complete locally on 2026-12-26. [Verification](TESTING.md) covers rules, simulated model responses, private review, stale evidence and both Chrome viewports. [Study notes](learning/04-tailoring.md). Next is V41.
 
 ## Follow-on epics
 
@@ -57,3 +105,17 @@ Depends on I20a. Define login, CSRF and session grant fixtures first. Work in th
 | S80 · P1 | Release hardening. Security, CI and performance suites | E70, [security checklist](SECURITY.md) | Scans, load, accessibility and restore evidence reviewed |
 | L90 · P1 | Local distribution and portfolio. Release scripts, synthetic fixtures and docs | S80, [deployment plan](DEPLOYMENT.md) | Fresh run, accurate screenshots and evidence-backed demo |
 | X99 · P2 | Optional providers, OAuth or infrastructure. Selected adapter only | Explicit need and appropriate approval | Separate ADR, local fallback, consent and failure tests before enabling |
+
+## Phase 4.2 · V41
+
+Claimed by Codex as sole integrator after A40. Scope covers migration 0012, approval, versions, sandbox and export worker, dependencies, generated contract, proxy, review UI, tests and docs. Preserve I20a staging.
+
+Implemented locally. [Study guide](learning/04-approval.md) and [verification](TESTING.md). Next is R50, starting with owner-scoped search and a synthetic retrieval baseline.
+
+## Phase 5.1 · R50a
+
+Claimed by Codex as sole integrator after V41. Scope includes backend retrieval, matching router, generated contract, web proxy and Job matching UI, evaluation fixtures, integration tests, learning and design docs. Preserve I20a staging.
+
+Completed locally on 2026-12-28. [Results](TESTING.md) and [learning lab](learning/05-search.md).
+
+Suggested R50b for Phase 5.2 covers a license-reviewed local embedding candidate and comparison against the same labeled passages. Retain keyword fallback and owner isolation. Career paths, progress and generated assistant responses remain later R50 work.

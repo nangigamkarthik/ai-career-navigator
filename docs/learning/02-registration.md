@@ -57,12 +57,12 @@ Open [registration.e2e.mjs](../../apps/frontend/tests/browser/registration.e2e.m
 
 **Observed failure** — Playwright found two elements for `getByRole("alert")`. The route announcer and the field message both had that role. Scoping to `page.locator("form").getByRole("alert")` expresses which alert matters. Choosing `.first()` would depend on DOM order. All eight Chrome cases then passed using the [temporary API](../../apps/frontend/tests/browser-fixture.mjs). That run counted two addresses in memory.
 
-**Predict** — Why should the [disposable PostgreSQL test](../../tests/integration/compose_smoke.py) find three users after four browser submissions and two racing API calls?
+**Predict** — Why should the expanded [disposable PostgreSQL test](../../tests/integration/compose_smoke.py) find six users after all the Phase 2.2 browser journeys?
 
 <details>
 <summary>Check your reasoning</summary>
 
-The race leaves one user. Desktop and mobile each generate a fresh address and submit it twice. Only one row per address survives. That gives 1 + 1 + 1 = 3. The two short-password attempts are rejected in the browser. A passing UI check alone cannot prove the row count.
+The registration race leaves one user. The refresh replay scenario registers another. Desktop and mobile each register one user for the duplicate case and another for the sign-in case. That gives 1 + 1 + 2 + 2 = 6. The two short-password attempts are rejected in the browser. A passing UI check alone cannot prove the row count.
 </details>
 
 **Recall check** — Explain why `201` creates no login cookie, why the account role cannot come from the form, and why two hashes of the same password differ. Check your reasoning in [interview prep](INTERVIEW_PREP.md).

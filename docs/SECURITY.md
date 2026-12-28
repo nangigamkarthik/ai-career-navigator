@@ -1,8 +1,40 @@
 # Threat model and release checklist
 
+Phase 5.1 search accepts only keywords and a source category in a private POST body. The owner comes from the live session. Owner predicates and existing forced row policies apply before ranking. No new cache, model or search history. Display excerpts as literal text. Rerun authorization and check revisions before using a passage in any future generated answer. A citation can be stale after a concurrent change.
+
+Phase 4.2 revalidates confirmed evidence on approval and restricts PDF generation to owned versions. No HTML, URL fetches or custom template code. The isolated renderer uses the parser limits. The API limits each owner to five new PDF jobs per minute, enforces a 512 KiB result cap and serves private attachments with no-store and nosniff. Expired rows become unreadable before worker cleanup. Warn users that downloaded files survive source deletion.
+
+Phase 4.1 treats a job or upload as untrusted text. A model cannot return sentences, tool calls or evidence IDs. The gateway accepts only a valid permutation preserving priority. The local service must be trusted and offline. A model name alone cannot establish where inference runs. Ranking is disabled by default and additionally requires user opt-in. The API permits up to five pending or recently created requests per owner in a rolling minute. Generation logs exclude prompts and private data. [Regression tests](../apps/backend/tests/test_tailoring.py) use synthetic examples.
+
+Phase 3.2 limits postings to 50,000 characters, 50 saved series per owner and 100 reviewed terms per revision. Both HTTP boundaries cap JSON at 400,000 bytes. The API checks exact source offsets and canonical skill identity, resolves facts from the owner's retained review and computes scores server-side. No arbitrary URLs or model calls. Account export v1 excludes postings and scores. Deleting a job removes all its revisions and comparisons.
+
+Phase 3.1 implements [bounded local intake](decisions/0008-document-intake.md). The proxy and API check file size and framing separately. The parser limits PDF pages to 25 and DOCX input to 250 members, 16 MiB expanded and 200 times compression per part. It rejects disallowed paths, macros, external relationships, encrypted inputs and nested ZIPs. Parsed text is capped at 60,000 code points and 60 sections. The worker accepts at most 512 KiB of validated output. The networkless container runs as UID 10001 with dropped capabilities and a read-only root. Each child has a 256 MiB address space, four soft CPU seconds, five hard CPU seconds and seven seconds of wall time.
+
+Failed jobs clear content. Overdue quarantine is swept by a running worker after 24 hours. Successful originals remain private until deletion. Database backups can retain prior data. No public file route, OCR, antivirus guarantee, remote analysis or production security certification. Use synthetic files locally. See [verification](TESTING.md).
+
 Design targets only. Protect credentials, contact details, resumes, application history, private embeddings, model context, logs and backups. Threat actors include anonymous clients, another signed-in member, a malicious document author, a compromised dependency and a misconfigured operator. The browser, uploads, model outputs and remote services are untrusted. Trust transitions occur at the same-origin proxy, API authentication, database transaction, storage adapter, worker sandbox and provider gateway.
 
 ## Abuse cases and controls
+
+### P21 · Career profile
+
+Derive the owner from the verified bearer and lock the live session for the transaction. Every private table forces [row-level security](https://www.postgresql.org/docs/18/ddl-rowsecurity.html) and requires both transaction-local owner and live session. Use explicit owner predicates too. Editor searches filter the local catalog. Private text stays in request bodies and is rendered as text. The API rejects credential-bearing project URLs and disallows non-HTTP schemes. Project URLs are never fetched. No third-party processing occurs. Source removal deletes referencing snapshots and account erasure cascades through all profile tables. The account v1 download remains limited to identity and settings.
+
+### I20e · Account deletion
+
+Require the current password, exact boolean confirmation, trusted origin, bearer and quoted latest settings revision. The request has no owner parameter. Every session is revoked before success. Browser tab notifications clear the UI, while database checks enforce access independently. Only the worker may call the parameterless cleanup operation. Tests pause the worker, reject a second device and simulate failure during marker insertion. A generic warning reports retries, and a running worker checks the 24-hour target each minute. See [remaining backup and monitoring limits](decisions/0006-account-erasure.md).
+
+### I20d · Account export
+
+The API checks the member's password on each submission and checks the active owner and original session on status and download. The worker receives a fixed selection of account fields via its own database role. Neither job rows nor logs should hold the password, bearer or cookie. [Migration 0006](../apps/backend/migrations/versions/0006_exports.py) uses [restricted definer functions](https://www.postgresql.org/docs/18/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY). The proxy rebuilds the result path and response fields. The attachment has a constant filename, `no-store` and `nosniff`. Expiry blocks new reads even if the worker is offline. Protect local database volumes, backups and downloaded copies separately. Physical removal of expired data depends on worker availability.
+
+### I20c · Preferences
+
+GET and PATCH require a bearer grant. PATCH additionally requires a trusted origin and bounded JSON. The browser proxy forwards no refresh cookie on this path. PostgreSQL checks session ownership and active state before saving. The API rejects client-supplied owners and stale revisions. [The disposable test](../tests/integration/session_scenario.py) checks a forged owner field, account isolation, a revoked session and concurrent saves.
+
+### I20b · Local sign-in and sessions
+
+The service shares the registration attempt budget and hash slots. The [lookup decision](decisions/0002-login-lookup.md) restricts pre-authentication reads. Missing, disabled and deleting accounts take the dummy verification path. Failures share a generic 401. These controls reduce obvious timing differences without guaranteeing equal response times. Registration still reveals duplicate addresses. See [implemented session controls](decisions/0003-sessions.md) and [test limits](TESTING.md). Keep this build local and use synthetic accounts.
 
 ### I20a · Implemented local registration controls
 

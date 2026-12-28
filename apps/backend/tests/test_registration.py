@@ -10,8 +10,9 @@ from argon2 import PasswordHasher
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.identity.credentials import IdentityBusy
 from app.identity.schemas import Account, Registration
-from app.identity.service import DuplicateAccount, RegistrationBusy, RegistrationService
+from app.identity.service import DuplicateAccount, IdentityService
 from app.main import create_app
 
 fixture = json.loads(
@@ -23,7 +24,7 @@ origin = "http://127.0.0.1:3210"
 def send(payload, service=None, source=origin, media="application/json"):
     app = create_app()
     app.state.registration_origins = {origin}
-    app.state.registration = service or AsyncMock()
+    app.state.identity = service or AsyncMock()
 
     async def request():
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
@@ -94,7 +95,7 @@ def test_transport(body, source, media, status):
 
 @pytest.mark.parametrize(
     ("error", "status"),
-    [(DuplicateAccount, 409), (RegistrationBusy, 429), (SQLAlchemyError, 503), (RuntimeError, 500)],
+    [(DuplicateAccount, 409), (IdentityBusy, 429), (SQLAlchemyError, 503), (RuntimeError, 500)],
 )
 def test_safe_errors(error, status, caplog):
     secret = secrets.token_urlsafe(24)
@@ -112,7 +113,7 @@ def test_real_hash_and_salt():
     sessions = MagicMock()
     session = sessions.begin.return_value.__aenter__.return_value
     session.execute = AsyncMock(return_value=MagicMock(rowcount=1))
-    service = RegistrationService(sessions)
+    service = IdentityService(sessions)
     password = secrets.token_urlsafe(32)
     data = Registration(email=fixture["inputEmail"], password=password)
     hashes = []
@@ -130,9 +131,9 @@ def test_real_hash_and_salt():
 
 
 def test_budget_recovers():
-    service = RegistrationService(MagicMock())
+    service = IdentityService(MagicMock())
     for _ in range(12):
-        service.reserve(0)
-    with pytest.raises(RegistrationBusy):
-        service.reserve(59)
-    service.reserve(60)
+        service.budget.reserve(0)
+    with pytest.raises(IdentityBusy):
+        service.budget.reserve(59)
+    service.budget.reserve(60)

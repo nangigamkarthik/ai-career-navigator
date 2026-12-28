@@ -1,8 +1,30 @@
 # PostgreSQL data design
 
-The baseline and [0002_users](../apps/backend/migrations/versions/0002_users.py) are implemented. The remaining tables are designs. The API role has column-specific insert privileges on `id`, `email_key` and `password_hash` only. Forced row-level security permits new active members. There is no user read or update policy yet. Login must introduce a separate, narrowly scoped credential lookup. Downgrading this revision would remove accounts, so never run it against stored user data without explicit approval.
+Phase 5.1 reads existing facts, catalog, approved versions, matches and job descriptions on migration 0012. [Search SQL](../apps/backend/app/retrieval/service.py) filters owners inside each branch, selects current jobs before checking confirmation, and limits versions after filtering. No stored chunks, new privileges or schema changes.
+
+[Migration 0012](../apps/backend/migrations/versions/0012_versions.py) links each resume_versions record to its owner, draft and comparison. Draft IDs are unique and numbers are unique per owner and comparison. The application can insert and read a snapshot. It cannot edit it. PDF jobs have a unique owner and key hash pair, a renewable-by-reclaim lease after 30 seconds and a 15-minute lifetime. Both tables force row security and cascade from the draft.
+
+[0011_tailoring](../apps/backend/migrations/versions/0011_tailoring.py) stores original and proposed fields, fact IDs, rank inputs, validated ordering, mode, fallback reason and decision map in change_sets. The owner and comparison form a composite foreign key. Comparison deletion cascades to drafts. A unique owner and key digest protects retries. Forced row security applies to the API. Worker functions expose only the ranking task and use a lease-bound completion update.
+
+[0010_matching](../apps/backend/migrations/versions/0010_matching.py) adds job_descriptions and match_analyses with forced owner and session policies. Requirements and findings are embedded JSONB in this increment. Composite owner foreign keys prevent cross-account linkage and cascade deletion from a source job, profile snapshot or document. One series has unique revision numbers. Match uniqueness covers owner, input digest, policy and evaluation day. The API cannot update either table. Full resume versions remain future work.
+
+[0009_documents](../apps/backend/migrations/versions/0009_documents.py) implements the resume subset of the planned model. One row includes a unique owner and key hash pair, file digest, format, private bytes, job state, attempts, availability or lease deadline, token, result JSONB, optional corrections and revision. The partial queue index covers queued and running rows. The API has no SELECT on content and can update only revisions and corrections. The worker can execute claim and finish functions without table access. The live session policy uses the transaction scope from 0008. Account deletion cascades through the owner foreign key.
+
+The baseline and [0002_users](../apps/backend/migrations/versions/0002_users.py) implement registration. The API role can insert `id`, `email_key` and `password_hash` only. Forced row-level security permits new active members. Downgrading 0002 would remove accounts, so never run it against stored user data without explicit approval.
+
+[0003_credentials](../apps/backend/migrations/versions/0003_credentials.py) introduces a single exact-address lookup for active accounts. It grants execution to the API, with no direct table reads. The migration owner needs an explicit active-row policy because the table forces row-level security. See [the decision](decisions/0002-login-lookup.md).
+
+[0004_sessions](../apps/backend/migrations/versions/0004_sessions.py) adds families and refresh digests. A partial unique index permits only one unused token per family. Each digest inherits its family's expiry. The API can execute scoped operations without direct table privileges. Expired families are removed opportunistically during login. A timed purge for the retention target is pending.
+
+[0005_preferences](../apps/backend/migrations/versions/0005_preferences.py) adds owner-unique settings, forced row security and two restricted functions. GET reads defaults without inserting a row. PATCH checks the active session and writes only the matching owner and revision. A missing session yields NULL, a stale revision yields false, and a successful write yields true.
+
+[0006_exports](../apps/backend/migrations/versions/0006_exports.py) implements the account-only subset of the planned job model below. A composite foreign key binds the owner and session. API functions request and read the job. Worker functions claim, finish and sweep. Both runtime roles lack direct table reads. Settings revision, operation and key digest describe the fixed request. Forced row security, separate function grants and a fixed search path restrict access. See [the design decision](decisions/0005-account-exports.md) for storage, expiry and retry limits.
+
+[0007_erasure](../apps/backend/migrations/versions/0007_erasure.py) adds `erase_after` and `erase_attempts` to users and a partial index on due work. `request_erasure` checks the live session and saved revision, transitions one active owner and revokes every family. `erase_next` locks a due account and relies on cascading foreign keys for account settings, sessions, refresh digests and export rows including any pending or completed bytes. The marker table holds only the former UUID and time. `sweep_erasure` removes 30-day markers and reports work older than 24 hours. Both application roles lack direct delete rights. Downgrade is guarded while pending work or markers exist.
 
 ## Relationships
+
+Migration [0008_profiles](../apps/backend/migrations/versions/0008_profiles.py) implements the profile dictionary using one owner-unique `profiles` row with basics and preferences, a `profile_facts` row per typed collection entry, `skills` with aliases and `profile_snapshots` with numbered JSONB copies. The logical collection tables below describe shapes. They are not separate physical tables in this version. Each child references its profile by the unique owner key with cascading deletion. See [ADR 0007](decisions/0007-career-profile.md).
 
 ```mermaid
 erDiagram
@@ -62,9 +84,9 @@ Except `users` itself and rows marked catalog or lab, add `owner_id uuid REFEREN
 | Table | Columns and access paths |
 | --- | --- |
 | users | email_key text U, password_hash text, role enum(member,curator,evaluator), state enum(active,deleting,disabled). Normalize email for lookup. Self access by id |
-| account_settings | owner_id U, theme enum(system,light,dark), locale text |
+| account_settings | owner_id U, theme enum(system,light,dark), locale enum(en,en-IN,en-GB,en-US), revision int starting at 1 |
 | sessions | expires_at ts, revoked_at ts?, csrf_nonce bytea, I(owner_id,expires_at) |
-| refresh_tokens | session_id ref(sessions), digest bytea U, used_at ts?, expires_at ts, partial U(session_id) where unused |
+| refresh_tokens | session_id ref(sessions), digest bytea PK, used_at ts?, expiry inherited from sessions, partial U(session_id) where unused |
 | profiles | owner_id U, display_name text, summary text, locale text |
 | skills · catalog | canonical_name text U, category enum(technical,soft) |
 | skill_aliases · catalog | normalized_name text U, skill_id ref(skills) |

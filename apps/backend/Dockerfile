@@ -17,5 +17,6 @@ COPY packages/api-contracts /repo/packages/api-contracts
 CMD ["python","-m","pytest","-q"]
 
 FROM base AS runtime
+RUN mkdir /run/intake && chown 10001 /run/intake && chmod 700 /run/intake
 USER 10001
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

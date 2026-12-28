@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -9,9 +10,20 @@ from fastapi import Depends, FastAPI, Request, Response
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.config import Settings, database_url
+from app.documents.router import router as document_router
+from app.documents.service import DocumentService
+from app.exports.router import router as export_router
+from app.exports.service import ExportService
 from app.health import Live, Probe, Readiness
 from app.identity.router import router as identity_router
-from app.identity.service import RegistrationService
+from app.identity.service import IdentityService
+from app.identity.sessions import SessionService
+from app.matching.router import router as matching_router
+from app.matching.service import MatchingService
+from app.profile.router import router as profile_router
+from app.profile.service import ProfileService
+from app.tailoring.router import router as tailoring_router
+from app.tailoring.service import Tailoring
 
 
 @asynccontextmanager
@@ -33,23 +45,38 @@ async def lifespan(app: FastAPI):
     )
     sessions = async_sessionmaker(engine)
     app.state.readiness = Readiness(sessions, head, settings.timeout)
-    app.state.registration = RegistrationService(sessions)
     app.state.registration_origins = {
         f"http://{host}:{settings.web_port}" for host in ("127.0.0.1", "localhost")
     }
     try:
+        # Generate one dummy password hash per process, off the event loop.
+        app.state.identity = await asyncio.to_thread(IdentityService, sessions)
+        app.state.session_service = SessionService(
+            sessions, settings.access_key.get_secret_value(), settings.csrf_key.get_secret_value()
+        )
+        app.state.exports = ExportService(app.state.session_service, app.state.identity)
+        app.state.profile = ProfileService(app.state.session_service)
+        app.state.documents = DocumentService(app.state.session_service)
+        app.state.matching = MatchingService(app.state.session_service)
+        app.state.tailoring = Tailoring(app.state.matching)
+        app.state.secure_cookie = not settings.loopback_http
         yield
     finally:
         await engine.dispose()
 
 
-def get_readiness(request: Request) -> Readiness:
+async def get_readiness(request: Request) -> Readiness:
     return request.app.state.readiness
 
 
 def create_app() -> FastAPI:
     api = FastAPI(title="Career Navigator", version="1.0.0", lifespan=lifespan)
     api.include_router(identity_router)
+    api.include_router(export_router)
+    api.include_router(profile_router)
+    api.include_router(document_router)
+    api.include_router(matching_router)
+    api.include_router(tailoring_router)
 
     @api.get("/api/v1/health/live")
     async def live(response: Response) -> Live:

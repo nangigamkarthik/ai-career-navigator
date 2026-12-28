@@ -1,14 +1,24 @@
 # AI Career Navigator & Resume Tailor
 
+**Phase 5.1 · Private evidence search** — [Sign in](http://127.0.0.1:3210/login), open **Job matching → Search evidence**, then try **Postgres**. Filter by source and open **Source details** to check the excerpt. [Walkthrough and benchmark](docs/learning/05-search.md).
+
+**Phase 4.2 · Approved resumes** — [Sign in](http://127.0.0.1:3210/login), open **Job matching** and select a comparison. Choose **Create suggestions**, review every edit, then **Approve and save version**. Reopen versions on that comparison and choose **Download PDF**. [Follow the guided exercise](docs/learning/04-approval.md). Classic supports a limited Latin character set. Keep a local copy before deleting linked sources.
+
+**Phase 3.2 · Job matching** — [Sign in](http://127.0.0.1:3210/login), confirm facts in **Career profile**, then open **Job matching**. Paste an authorized posting, review the suggested terms and compare selected facts with optional reviewed resume text. [Try the worked example](docs/learning/03-matching.md). The estimate describes evidence coverage and cannot predict shortlisting.
+
 A local-first career workspace for turning verified experience into job-specific resumes. The first release will let someone see which requirements they can support, correct the evidence, and approve each change before export.
 
-**Phase 2 · Local registration** — The [status page](http://127.0.0.1:3210) checks the API, database and migration revision. [Register](http://127.0.0.1:3210/register) creates a member in the local database. Use synthetic details and a unique test password. Accounts persist across restarts. Sign-in, email verification, account deletion and resume processing are pending. See [project status](docs/PROJECT_STATUS.md) and [the backlog](docs/TASKS.md).
+**Phase 3.1 · Resume intake** — [Sign in](http://127.0.0.1:3210/login) and choose **Resumes**. [Create synthetic samples](docs/learning/03-documents.md), upload a text PDF or DOCX up to 5 MiB, review extracted sections and save a private correction. Reopen the draft to compare the original. Use **Enter manually** for a scan. Account export v1 still covers account and settings only.
 
-[Desktop screenshot](docs/screenshots/status-desktop.png) · [Mobile screenshot](docs/screenshots/status-mobile.png)
+**Phase 2.6 · Career profile** — [Sign in](http://127.0.0.1:3210/login) with a synthetic account and choose **Career profile**. Save an overview, then add skills, projects, education, work or internships, certifications and achievements. Select only supportable entries in **Review**. Proposed projects stay in planning. See [the walkthrough](docs/learning/02-profile.md).
+
+[Desktop profile](docs/screenshots/profile-desktop.png) · [Mobile profile](docs/screenshots/profile-mobile.png)
 
 ## Learn while building
 
-Follow [registration from form to database](docs/learning/02-registration.md) to learn how Argon2id, transactions and a unique constraint work together. The [isolated test suite](docs/TESTING.md) creates disposable synthetic accounts.
+Use the [six-page study guide](output/pdf/Career-Navigator-Study-Guide.pdf) or its [linked Markdown version](docs/learning/REVIEW.md) to review Phases 0 through 2.3. Try the [two-tab settings experiment](docs/learning/02-settings.md), [follow a private export](docs/learning/02-export.md) and [trace account deletion](docs/learning/02-deletion.md).
+
+Follow [registration from form to database](docs/learning/02-registration.md), then [trace session rotation](docs/learning/02-login.md). The [isolated test suite](docs/TESTING.md) creates disposable synthetic accounts.
 
 Start with the [learning path](docs/learning/README.md), then follow a [real request through the code](docs/learning/01-request-walkthrough.md) and practice with the [interview notes](docs/learning/INTERVIEW_PREP.md).
 

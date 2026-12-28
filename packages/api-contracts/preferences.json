@@ -1,0 +1,16 @@
+{
+  "initial": {
+    "id": "0a5c47db-d15d-405b-959a-dcba7a7ee973",
+    "email": "learner@example.com",
+    "revision": 1,
+    "settings": { "theme": "system", "locale": "en" }
+  },
+  "update": { "theme": "dark", "revision": 1 },
+  "saved": {
+    "id": "0a5c47db-d15d-405b-959a-dcba7a7ee973",
+    "email": "learner@example.com",
+    "revision": 2,
+    "settings": { "theme": "dark", "locale": "en" }
+  },
+  "conflict": { "status": 409, "code": "stale_settings" }
+}

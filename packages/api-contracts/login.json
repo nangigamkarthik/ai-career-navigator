@@ -1,0 +1,19 @@
+{
+  "request": {
+    "email": " Learner@Example.com ",
+    "password": "<generated-at-test-time>"
+  },
+  "invalid": {
+    "status": 401,
+    "code": "invalid_credentials",
+    "message": "Email or password is incorrect."
+  },
+  "grant": {
+    "access_token": "<short-lived-access-token>",
+    "expires_in": 600,
+    "csrf_token": "<session-bound-csrf-token>"
+  },
+  "bootstrap": {
+    "csrf_token": "<session-bound-csrf-token>"
+  }
+}

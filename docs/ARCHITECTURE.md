@@ -1,8 +1,28 @@
 # System architecture
 
+## Phase 5.1 · Search
+
+[Search panel](../apps/frontend/src/app/login/evidence-search.tsx) → same-origin proxy → FastAPI matching router → [scoped SQL](../apps/backend/app/retrieval/service.py) → [pure ranking](../apps/backend/app/retrieval/rank.py). The database transaction closes before ranking runs in a thread. Results describe the source revisions read by that transaction. [ADR 0012](decisions/0012-private-retrieval.md) explains the limits.
+
+## Phase 4.2 · Approval and rendering
+
+React sends the reviewed revision through the same-origin proxy. FastAPI uses the scoped transaction to check evidence and persist an immutable version. The worker claims PDF jobs and reuses the isolated Unix socket service. A fixed request prefix selects a fresh [Classic renderer](../apps/backend/app/tailoring/pdf.py) child. PDF and DOCX intake keep their existing path. [ADR 0011](decisions/0011-approved-versions.md) records the trade-offs.
+
+Phase 4.1 connects [comparison results](../apps/frontend/src/app/login/tailoring.tsx) to [tailoring endpoints](../apps/backend/app/tailoring/router.py). The service verifies sources and prepares the evidence-backed changes. The existing worker claims the ranking task, calls the optional local gateway outside the database transaction and stores the validated order. The browser polls the job and submits individual decisions. [Design record](decisions/0010-factual-proposals.md).
+
+Phase 3.2 adds [job review](../apps/frontend/src/app/login/jobs.tsx), [FastAPI endpoints](../apps/backend/app/matching/router.py), a [service](../apps/backend/app/matching/service.py) and a [PostgreSQL adapter](../apps/backend/app/matching/store.py). Bounded extraction and scoring run locally off the event loop. They take explicit inputs, including the evaluation date, so fixtures can reproduce results. No new container or model is needed.
+
+Phase 3.1 extends the existing worker. [Resume review](../apps/frontend/src/app/login/resumes.tsx) uses the same-origin proxy and [document routes](../apps/backend/app/documents/router.py). A row in PostgreSQL owns the bytes, job, immutable extraction and current corrections. [The worker](../apps/backend/app/documents/worker.py) claims it in a short transaction, sends bytes over a Unix socket and validates the reply before a conditional finish. [ADR 0008](decisions/0008-document-intake.md) explains the storage and isolation choices. Rendering remains planned.
+
 Planned modular monolith. Each box is a responsibility. Only the web app, API, migration runner and PostgreSQL are needed for the first milestone. See [ADR 0001](decisions/0001-local-monolith.md).
 
 ## System context
+
+The local [profile editor](../apps/frontend/src/app/login/career.tsx) uses typed calls through Next.js to [FastAPI](../apps/backend/app/profile/router.py). The [profile service](../apps/backend/app/profile/service.py) validates manual edits and selected evidence. The [adapter](../apps/backend/app/profile/store.py) writes under transaction-local row security. One profile revision covers all sections. No document parser, AI provider or background job participates in manual profile edits.
+
+Phase 2.5 uses the same worker process for a second operation. The API transaction disables the authenticated account, schedules erasure on its row and revokes all families. The worker's next transaction locks one due row and removes its dependants. This path can finish after every session is gone. It relies on all current private records residing in PostgreSQL. See [ADR 0006](decisions/0006-account-erasure.md).
+
+Phase 2.4 adds a separate [export worker](../apps/backend/app/exports/worker.py) using the same Python image. The API commits one owner-scoped job and returns 202. The worker claims a bounded snapshot, releases the database lock, serializes named fields and conditionally publishes the bytes and success state in one transaction. The browser polls through the same-origin proxy, then explicitly requests the file. The fixed, small account snapshot needs no external object store or heartbeat. See [ADR 0005](decisions/0005-account-exports.md) for the limits of this design.
 
 ```mermaid
 flowchart LR
@@ -63,7 +83,11 @@ A factory selects enabled model strategies and storage adapters from validated s
 
 ## Authentication sequence
 
-The implemented registration path is separate from the planned login sequence below. The browser posts credentials to the same-origin Next.js route. FastAPI validates and normalizes the request. RegistrationService budgets work and hashes off the event loop before opening a transaction. The repository executes one parameterized insert. PostgreSQL resolves concurrent duplicates. Success creates a member without a session. See [the request trace](learning/02-registration.md).
+The implemented registration path is separate from the planned login sequence below. The browser posts credentials to the same-origin Next.js route. FastAPI validates and normalizes the request. IdentityService budgets work and hashes off the event loop before opening a transaction. The repository executes one parameterized insert. PostgreSQL resolves concurrent duplicates. Success creates a member without a session. See [the request trace](learning/02-registration.md).
+
+The [Phase 2.2 verifier](learning/02-login.md) releases the connection before Argon2 verification. A second transaction checks the active account and creates a family. SessionService validates the signed access token and rechecks the active session for `/me`. Browser tabs serialize refresh with Web Locks and only broadcast a change notification. See [session decisions](decisions/0003-sessions.md).
+
+Phase 2.3 adds a signed-in settings form. React keeps drafts in memory. The typed client sends a partial PATCH with the observed revision. The API derives the owner from the verified access token. In one database transaction the service validates eligibility, updates the matching revision and reads the saved values. See [the settings decision](decisions/0004-account-settings.md).
 
 ```mermaid
 sequenceDiagram

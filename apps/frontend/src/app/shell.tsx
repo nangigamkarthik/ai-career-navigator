@@ -6,11 +6,25 @@ import { Laptop, Sun, Moon } from "lucide-react";
 export default function Shell({
   children,
   register = false,
+  accountTheme,
 }: {
   children: React.ReactNode;
   register?: boolean;
+  accountTheme?: "system" | "light" | "dark";
 }) {
   const [dark, setDark] = useState(false);
+  const [systemDark, setSystemDark] = useState(false);
+  useEffect(() => {
+    if (accountTheme !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => setSystemDark(media.matches);
+    const id = window.setTimeout(sync, 0);
+    media.addEventListener("change", sync);
+    return () => {
+      window.clearTimeout(id);
+      media.removeEventListener("change", sync);
+    };
+  }, [accountTheme]);
   useEffect(() => {
     const id = window.setTimeout(
       () => setDark(localStorage.getItem("theme") === "dark"),
@@ -18,8 +32,14 @@ export default function Shell({
     );
     return () => window.clearTimeout(id);
   }, []);
+  const useDark =
+    accountTheme === "system"
+      ? systemDark
+      : accountTheme
+        ? accountTheme === "dark"
+        : dark;
   return (
-    <div className={dark ? "screen dark" : "screen"}>
+    <div className={useDark ? "screen dark" : "screen"}>
       <header>
         <div className="wrap flex items-center justify-between">
           <div className="brand flex items-center">
@@ -31,6 +51,11 @@ export default function Shell({
             Career Navigator
           </div>
           <div className="flex items-center gap-4">
+            {!register && (
+              <Link className="nav-link" href="/login">
+                Sign in
+              </Link>
+            )}
             <Link className="nav-link" href={register ? "/" : "/register"}>
               {register ? "System status" : "Register"}
             </Link>
@@ -38,16 +63,18 @@ export default function Shell({
               <Laptop size={16} />
               Local environment
             </span>
-            <button
-              className="theme"
-              aria-label={dark ? "Use light theme" : "Use dark theme"}
-              onClick={() => {
-                localStorage.setItem("theme", dark ? "light" : "dark");
-                setDark(!dark);
-              }}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
+            {!accountTheme && (
+              <button
+                className="theme"
+                aria-label={dark ? "Use light theme" : "Use dark theme"}
+                onClick={() => {
+                  localStorage.setItem("theme", dark ? "light" : "dark");
+                  setDark(!dark);
+                }}
+              >
+                {dark ? <Sun size={19} /> : <Moon size={19} />}
+              </button>
+            )}
           </div>
         </div>
       </header>

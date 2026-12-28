@@ -7,7 +7,7 @@ x-backend: &backend
 
 services:
   db:
-    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    image: &postgres postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     environment:
       POSTGRES_DB: navigator
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate local settings}
@@ -22,14 +22,61 @@ services:
       timeout: 2s
       retries: 30
 
+  worker-role:
+    image: *postgres
+    user: postgres
+    command: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "db", "-U", "postgres", "-d", "navigator", "-f", "/worker.sql"]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Missing database password}
+      WORKER_PASSWORD: ${WORKER_PASSWORD:?Run scripts/configure.py}
+    volumes:
+      - ./infrastructure/docker/db/worker.sql:/worker.sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
   migrate:
     <<: *backend
     command: ["alembic", "upgrade", "head"]
     environment:
       MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?Missing migration password}
     depends_on:
-      db:
+      worker-role:
+        condition: service_completed_successfully
+
+  parser:
+    <<: *backend
+    command: ["python", "-m", "app.documents.sandbox"]
+    network_mode: none
+    read_only: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    cpus: 1
+    pids_limit: 12
+    volumes:
+      - parser-ipc:/run/intake
+    healthcheck:
+      test: ["CMD", "python", "-c", "from pathlib import Path; assert Path('/run/intake/parser.sock').is_socket()"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  worker:
+    <<: *backend
+    volumes:
+      - parser-ipc:/run/intake:ro
+    command: ["python", "-m", "app.exports.worker"]
+    restart: unless-stopped
+    environment:
+      WORKER_PASSWORD: ${WORKER_PASSWORD:?Run scripts/configure.py}
+      NAVIGATOR_LOCAL_MODEL: ${NAVIGATOR_LOCAL_MODEL:-}
+    depends_on:
+      parser:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   api:
     <<: *backend
@@ -40,6 +87,9 @@ services:
       retries: 12
     environment:
       APP_PASSWORD: ${APP_PASSWORD:?Missing runtime password}
+      ACCESS_KEY: ${ACCESS_KEY:?Run scripts/configure.py}
+      CSRF_KEY: ${CSRF_KEY:?Run scripts/configure.py}
+      LOOPBACK_HTTP: "true"
       PROBE_TIMEOUT: ${PROBE_TIMEOUT:-1.5}
       WEB_PORT: ${WEB_PORT:-3210}
       LOG_LEVEL: ${LOG_LEVEL:-info}
@@ -67,3 +117,4 @@ services:
 
 volumes:
   pgdata:
+  parser-ipc:

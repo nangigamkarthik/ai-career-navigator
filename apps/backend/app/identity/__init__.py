@@ -1,1 +1,1 @@
-"""Account registration."""
+"""Account registration and internal credential verification."""

@@ -80,9 +80,15 @@ export default function RegistrationForm() {
           <Check size={25} />
         </span>
         <h1>Account created</h1>
-        <p>Your account is saved locally. Sign-in is still in development.</p>
-        <Link className="submit" href="/">
-          Return to system status <ArrowRight size={18} />
+        <p>
+          Your local account is ready. Sign in with the email and password you
+          just used.
+        </p>
+        <Link className="submit" href="/login">
+          Sign in <ArrowRight size={18} />
+        </Link>
+        <Link className="account-link" href="/">
+          Return to system status
         </Link>
       </section>
     );
@@ -95,7 +101,7 @@ export default function RegistrationForm() {
       onSubmit={submit}
     >
       <h1>Create your account</h1>
-      <p>Use a test email and a unique password. Sign-in is coming next.</p>
+      <p>Use a test email and a unique password.</p>
       <label htmlFor="email">Email address</label>
       <input
         id="email"
@@ -156,6 +162,9 @@ export default function RegistrationForm() {
           </>
         )}
       </button>
+      <Link className="account-link" href="/login">
+        Already registered? Sign in
+      </Link>
     </form>
   );
 }
