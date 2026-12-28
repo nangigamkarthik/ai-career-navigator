@@ -34,6 +34,10 @@ Hybrid improved recall by **10 percentage points** over keywords. It recovered �
 
 ## Practice for an interview
 
+**Git exercise** — Run `git log --oneline -6` and `git status --short --branch`. The registration checkpoint is separate from the later workspace and search changes. `git add` selects content for the next commit, `git commit` records that snapshot locally, and `git push` publishes commits. Compare `git rev-parse HEAD` with the first column of `git ls-remote origin refs/heads/main`. Matching IDs mean the same commit is present remotely. Check `git status` separately for work that has never been committed. Model weights stay ignored. A fresh clone can use the pinned installer.
+
+**CI debugging exercise** — Why could local formatting pass and Docker formatting fail? A different working directory changed which configuration applied to scripts outside the backend. Inspect [the shared Ruff rules](../../ruff.toml) and [the workflow](../../.github/workflows/foundation.yml). Use the same directory, tools and settings before changing application code.
+
 **Predict** — A field has 321 characters. How many windows are needed? Two. The second starts at 260. If both match, there is only one result for that field.
 
 **Debug** — Suppose Hybrid displays a keyword fallback. Check the returned reason. A busy worker or a corpus over 128 windows may recover by retrying or selecting one source. For an unavailable model, rerun the pinned installer and check the API mount. Keep private text out of debugging logs.

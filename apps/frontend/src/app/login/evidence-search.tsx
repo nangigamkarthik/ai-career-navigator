@@ -146,7 +146,7 @@ export default function EvidenceSearch({
           : response?.insufficient
             ? "No matching evidence. Try fewer keywords or a different source."
             : response
-              ? `${response.results.length} results · ${response.mode === "lexical-v1" ? "Keywords" : response.mode === "hybrid" ? "Hybrid · MiniLM" : "Related meaning · MiniLM"}`
+              ? `${response.results.length} ${response.results.length === 1 ? "result" : "results"} · ${response.mode === "lexical-v1" ? "Keywords" : response.mode === "hybrid" ? "Hybrid · MiniLM" : "Related meaning · MiniLM"}`
               : ""}
       </p>
       {response?.results.map((c) => (

@@ -17,7 +17,7 @@
 | Important decisions | Local modular monolith, PostgreSQL, evidence-backed immutable versions, deterministic estimates, optional local inference, no external processing by default |
 | Known issues | Windows application control blocked the Python virtual environment launcher. Use the Linux test target. npm's primary registry reported a certificate timing error. TLS verification remained enabled using the public Yarn mirror |
 | Technical debt | React lint plugin limits ESLint compatibility to the deprecated 9.x series. Revisit on upgrade. Evaluate resource limits under load. Install no model until license and resource needs are checked |
-| Limits | Loopback only. English heading rules, no OCR or automatic confirmation. Account JSON v1 excludes profiles and resumes. No hosted CI or external deployment |
+| Limits | Loopback only. English heading rules, no OCR or automatic confirmation. Account JSON v1 excludes profiles and resumes. GitHub Actions runs on pushes. No external app deployment |
 | Next task | [R50c](TASKS.md) · Proposed Phase 5.3 career path comparison |
 
 ## Phase 5 evidence

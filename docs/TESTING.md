@@ -2,6 +2,10 @@
 
 ## Phase 5.2 · Local MiniLM evaluation
 
+The isolated Compose suite passed 14 Chrome cases across desktop and mobile viewports with MiniLM mounted. The API returned the requested semantic and hybrid modes for synthetic profile search. A second account had no hits. Both browsers checked the hybrid status and a cited profile result. Log checks and disposable volume cleanup passed. A separate run of `docker run --rm navigator-tests` without assets passed 160 tests and skipped the real-model comparison. An explicit missing-model check returned keyword results.
+
+The first hosted check exposed a formatting discrepancy. The image started inside the backend, so Ruff applied different defaults to three repository-level scripts. Commit e327bd0 sets the working directory and shares the backend configuration. The reformatted scripts retained identical Python syntax trees. Both Docker Ruff commands in [the workflow](../.github/workflows/foundation.yml) passed on 85 files. The browser run preceded a singular/plural result-count wording correction.
+
 The real-model suite passed 161 tests in both the pinned Linux Python 3.13 image and the local Python 3.11 compatibility environment. [Results](learning/05-semantic.md) matched across both platforms. The [comparison](../apps/backend/tests/test_semantic.py) uses the existing synthetic cases. It checks excerpts, the missed paraphrase, vector validation, fallback, normalization and rank fusion. Linux scored all 13 queries per mode in 0.003 seconds for keywords, 1.101 seconds for semantic and 0.949 seconds for hybrid in a single run after model initialization. These timings exclude database and HTTP work. They do not establish a latency advantage between the model modes.
 
 Frontend formatting, lint, type checking, 31 tests and the production build passed. Reproduce in PowerShell from the repository root. The installer is optional for keyword-only runs. The real-model test skips without the model. No hosted evaluation or large-corpus load test was run.
