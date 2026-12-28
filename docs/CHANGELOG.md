@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22 · Phase 2 registration
+
+- Fixed a Playwright locator collision with the route announcer. All eight Chrome tests passed with a disposable in-memory API. Added a [reproduction command](TESTING.md), screenshots and a row-count exercise.
+
+- Added the users migration, member-only insert permissions, unique normalized emails, Argon2id password hashing, local throttling and sanitized API errors.
+- Added the registration form, same-origin proxy, refreshed OpenAPI and TypeScript types and shared navigation. Registration creates no session.
+- Added API and frontend tests, an isolated concurrency scenario, browser coverage and a [registration study guide](learning/02-registration.md). See [project status](PROJECT_STATUS.md) for test execution details.
+
 ## 2026-12-21 · Browser verification
 
 - Verified desktop and mobile status, keyboard use, retry and theme persistence in headless Edge. Saved [desktop](screenshots/status-desktop.png) and [mobile](screenshots/status-mobile.png) evidence.

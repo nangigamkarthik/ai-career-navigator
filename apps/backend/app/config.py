@@ -9,6 +9,7 @@ class Settings(BaseModel):
     model_config = ConfigDict(hide_input_in_errors=True)
     password: SecretStr = Field(min_length=24, max_length=128)
     timeout: float = Field(default=1.5, ge=0.1, le=1.8)
+    web_port: int = Field(default=3210, ge=1, le=65535)
     log_level: Literal["warning", "info", "error"] = "info"
 
     @classmethod
@@ -17,6 +18,7 @@ class Settings(BaseModel):
             {
                 "password": os.environ.get("APP_PASSWORD"),
                 "timeout": os.getenv("PROBE_TIMEOUT", "1.5"),
+                "web_port": os.getenv("WEB_PORT", "3210"),
                 "log_level": os.getenv("LOG_LEVEL", "info"),
             }
         )

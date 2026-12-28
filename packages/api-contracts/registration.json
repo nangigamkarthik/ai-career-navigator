@@ -1,0 +1,15 @@
+{
+  "inputEmail": "  Learner+One@Example.COM  ",
+  "created": {
+    "id": "40dd9974-2059-49f0-a8d4-3f8b1ea1b19a",
+    "email": "learner+one@example.com"
+  },
+  "conflict": {
+    "status": 409,
+    "code": "registration_conflict"
+  },
+  "invalid": {
+    "status": 422,
+    "code": "validation_failed"
+  }
+}

@@ -1,6 +1,6 @@
 # REST contracts · v1
 
-Only the two Phase 1 probes are implemented. All routes are relative to `/api/v1`. The [OpenAPI contract](../packages/api-contracts/openapi.json), [TypeScript definitions](../packages/api-contracts/schema.d.ts) and [shared examples](../packages/api-contracts/probes.json) cover the executable surface. The web proxy emits HTTP 502 with `{"status":"unreachable"}` on invalid upstream data, timeout or failed connection. Version breaking changes under a new prefix.
+The two Phase 1 probes and Phase 2 registration are implemented. All routes are relative to `/api/v1`. See [OpenAPI](../packages/api-contracts/openapi.json), [TypeScript definitions](../packages/api-contracts/schema.d.ts) and [probe examples](../packages/api-contracts/probes.json). The health proxy emits HTTP 502 with `{"status":"unreachable"}` on invalid upstream data, timeout or failed connection. Version breaking changes under a new prefix.
 
 ## Shared conventions
 
@@ -29,6 +29,10 @@ Total readiness budget two seconds including pool wait. A stale or absent migrat
 ```
 
 ## Phase 2 · identity and career facts
+
+Only `POST /auth/register` is live in this section. It requires `Origin` matching the configured loopback web origin, JSON media type and `Content-Length` of at most 4096 bytes. The browser proxy also checks the host. The service admits 12 valid registration attempts per rolling minute per process. The account has no public read URL, so this endpoint omits a Location header. All registration responses use `no-store`.
+
+I20a accepts JSON with exactly two fields. Use a plain email address with an ASCII local part, normalized domain and case-insensitive lookup. Preserve all password characters and require 15–128 Unicode code points. The [examples](../packages/api-contracts/registration.json) use synthetic data. A successful 201 returns only ID and normalized email. It creates no session. Duplicate requests get 409, invalid fields 422, malformed JSON 400 and an unavailable database 503. The public web route additionally validates origin and payload size. Registration is for local use only until the duplicate response is reviewed for account discovery risk.
 
 | Method and path | Request | Success |
 | --- | --- | --- |

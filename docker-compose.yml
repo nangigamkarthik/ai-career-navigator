@@ -41,6 +41,7 @@ services:
     environment:
       APP_PASSWORD: ${APP_PASSWORD:?Missing runtime password}
       PROBE_TIMEOUT: ${PROBE_TIMEOUT:-1.5}
+      WEB_PORT: ${WEB_PORT:-3210}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:
       migrate:
@@ -52,6 +53,7 @@ services:
       dockerfile: apps/frontend/Dockerfile
     environment:
       INTERNAL_API_URL: http://api:8000
+      WEB_PORT: ${WEB_PORT:-3210}
     ports:
       - "127.0.0.1:${WEB_PORT:-3210}:3000"
     healthcheck:

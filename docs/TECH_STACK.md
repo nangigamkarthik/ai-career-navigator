@@ -6,6 +6,8 @@ The React ESLint plugin currently installed declares support through ESLint 9. n
 
 ## Essential for MVP
 
+Phase 2 registration uses argon2-cffi 25.1.0 (MIT) and email-validator 2.4.0 (Unlicense). The lockfile fixes transitive versions. The small two-field form uses native form inputs and the existing typed client. Pydantic enforces the contract. Revisit a form library for repeated profile fields.
+
 | Choice | Why it earns a place | Cost or alternative |
 | --- | --- | --- |
 | Node.js 24 LTS, npm, Next.js 16 App Router, compatible stable React 19, TypeScript, Tailwind CSS 4 | Typed responsive UI with routing and server-rendered public pages. Use client components for editing and review | Two runtimes to maintain. Keep all business rules in Python |

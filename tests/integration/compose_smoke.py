@@ -4,6 +4,7 @@ import json
 import os
 import secrets
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,6 +18,7 @@ ENV = {
     },
 }
 ENV["COMPOSE_PROJECT_NAME"] = PROJECT
+ENV["WEB_PORT"] = "13210"
 
 
 def compose(*args, capture=False):
@@ -67,10 +69,58 @@ print('{fixture}',response.status,round(elapsed,3),'seconds')
     compose("exec", "-T", "api", "python", "-c", script)
 
 
+def registration():
+    script = """
+import concurrent.futures, http.client, json, secrets
+from uuid import UUID
+from threading import Barrier
+
+sync = Barrier(2)
+def post(email):
+    payload = json.dumps({"email":email, "password":secrets.token_urlsafe(24)})
+    client = http.client.HTTPConnection("localhost",8000, timeout=12)
+    sync.wait(timeout=10)
+    client.request("POST","/api/v1/auth/register",payload,{
+        "Content-Type":"application/json","Origin":"http://127.0.0.1:13210"})
+    response=client.getresponse()
+    body=json.loads(response.read())
+    assert "password" not in str(body)
+    if response.status==201:
+        assert set(body)=={"id","email"} and body["email"]=="race@example.com"
+        UUID(body["id"])
+    elif response.status==409:
+        assert body["error"]["code"]=="registration_conflict"
+    return response.status
+with concurrent.futures.ThreadPoolExecutor(2) as pool:
+    results=sorted(pool.map(post,[" Race@Example.com ","race@example.com"]))
+assert results==[201,409], results
+print("Concurrent registration",results)
+"""
+    compose("exec", "-T", "api", "python", "-c", script)
+    assert (
+        sql("""SELECT count(*) FROM users WHERE email_key='race@example.com'
+                  AND password_hash LIKE '$argon2id$%' AND role='member' AND state='active'""")
+        == "1"
+    )
+    for privilege in ("SELECT", "UPDATE", "DELETE"):
+        assert (
+            sql(f"SELECT has_table_privilege('navigator_app','users','{privilege}')")
+            == "f"
+        )
+    assert (
+        sql("SELECT has_column_privilege('navigator_app','users','role','INSERT')")
+        == "f"
+    )
+
+
 def run():
+    compose("build", "api")
+    compose("run", "--rm", "migrate", "alembic", "upgrade", "0001_baseline")
+    assert sql("SELECT version_num FROM alembic_version") == "0001_baseline"
     compose("up", "-d", "--build", "--wait", "--wait-timeout", "90", "api")
     compose("run", "--rm", "--no-deps", "migrate")
-    assert sql("SELECT version_num FROM alembic_version") == "0001_baseline"
+    assert sql("SELECT version_num FROM alembic_version") == "0002_users"
+    registration()
     assert sql("SELECT has_schema_privilege('navigator_app','public','CREATE')") == "f"
     assert (
         sql("SELECT has_table_privilege('navigator_app','alembic_version','UPDATE')")
@@ -80,19 +130,32 @@ def run():
     # Simulate an older release in the isolated fixture. No application schema is modified.
     sql("UPDATE alembic_version SET version_num = 'older_fixture'")
     probe("ready", 503, "schemaBehind")
-    sql("UPDATE alembic_version SET version_num = '0001_baseline'")
+    sql("UPDATE alembic_version SET version_num = '0002_users'")
     compose("stop", "db")
     probe("live", 200, "live")
     probe("ready", 503, "databaseDown")
     compose("up", "-d", "--wait", "--wait-timeout", "60", "db")
-    assert sql("SELECT version_num FROM alembic_version") == "0001_baseline"
+    assert sql("SELECT version_num FROM alembic_version") == "0002_users"
+    assert sql("SELECT count(*) FROM users") == "1"
     probe("ready", 200, "ready")
-    logs = compose("logs", "api", "db", "migrate", capture=True)
+    if "--browser" in sys.argv:
+        compose("up", "-d", "--build", "--wait", "--wait-timeout", "100", "web")
+        subprocess.run(
+            ["node", "node_modules/@playwright/test/cli.js", "test"],
+            cwd=ROOT / "apps/frontend",
+            env={**ENV, "DISPOSABLE_REGISTRATION": "1"},
+            check=True,
+        )
+        assert sql("SELECT count(*) FROM users") == "3"
+    logs = compose("logs", capture=True)
+    assert all(value not in logs.lower() for value in ("@example.com", "$argon2id$"))
     assert not any(
         ENV[key] in logs
         for key in ("APP_PASSWORD", "MIGRATION_PASSWORD", "POSTGRES_PASSWORD")
     )
-    print("PASS migrations, role privileges, persistence, recovery and log checks")
+    print(
+        "PASS migrations, registration, role privileges, persistence, recovery and log checks"
+    )
 
 
 if __name__ == "__main__":

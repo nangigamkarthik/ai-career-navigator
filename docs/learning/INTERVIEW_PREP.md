@@ -4,6 +4,8 @@
 
 ## Phase 1 · Practice with evidence
 
+See also [Phase 2 registration](02-registration.md) for the first identity feature.
+
 | Question | Answer and follow-up |
 | --- | --- |
 | Why can a live API be unready? | The process can answer HTTP while a database is offline. In the isolated test, live returned 200 and ready returned 503. Restarting the API cannot repair a database outage. |
@@ -21,6 +23,21 @@ Only describe implementation and measured outcomes after they appear in [testing
 
 ## Quick recall
 
+### Phase 2 · Account creation
+
+| Interview prompt | Answer |
+| --- | --- |
+| Does creating a user prove who is using the app? | Registration creates a database record. Sign-in verifies a credential and creates a session. Email ownership requires a separate verification step. Only registration is implemented so far. |
+| What protects two concurrent sign-ups? | Both clients can pass an application lookup. A unique email key and atomic insert guarantee at most one row. In the isolated test, one HTTP request got 201 and the other 409. |
+| Can the database role promote a user? | The application can insert only ID, email key and password hash. PostgreSQL sets the default member role and the insert policy requires that role. The API has no update grant. |
+| Why do the same passwords produce different hashes? | The library generates a fresh salt with every hash. Verification uses the stored algorithm settings and salt. |
+| Why hash before starting the transaction? | Hashing is resource-intensive. Delaying connection checkout leaves the pool available for other requests. |
+| What changes before opening registration to the internet? | Replace the revealing conflict response with a privacy-conscious verification flow, use HTTPS, tune a shared abuse-control policy and test it under load. |
+
+**Practice** — Trace a 422 from the API to the form and explain why the form never displays a raw exception. Then describe how to prove the account is unchanged after a duplicate submission.
+
+### General design questions
+
 Cover the right column, answer aloud and then compare.
 
 | Interviewer asks | Strong short answer |
@@ -37,6 +54,10 @@ Cover the right column, answer aloud and then compare.
 | Why hybrid search? | Lexical search preserves exact terms like C++. Embeddings help with paraphrases. Combine ranks and compare against a lexical baseline on labeled examples. |
 | Can a valid JWT be insufficient? | Yes. The session may have been revoked or the resource may belong to someone else. Check current access and ownership on each request. |
 | What does a 503 tell the client? | The service is temporarily unavailable. A readiness response can distinguish database connectivity from an outdated schema without exposing private details. |
+
+## Browser testing · Interview drill
+
+**Can a component test pass while registration fails in a browser?** Yes. A mock can return 201 even if the real proxy rejects the Origin header. Trace the browser request through the Next.js route, then check the API status and database count. A second 409 tells us the API rejected the duplicate. A row count checks the persistent effect. See the [worked example](02-registration.md#step-6--read-the-browser-test-like-an-interview-problem).
 
 ## Whiteboard drills
 

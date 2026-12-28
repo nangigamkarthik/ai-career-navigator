@@ -87,6 +87,36 @@ summary:focus-visible {
   width: 38px;
   color: var(--muted);
 }
+.nav-link {
+  font-size: 14px;
+  font-weight: 750;
+  color: #136f5a;
+}
+.dark .nav-link {
+  color: #a7ebbd;
+}
+.nav-link:hover {
+  text-decoration: underline;
+}
+@media (max-width: 440px) {
+  header .brand {
+    gap: 6px;
+    font-size: 15px;
+  }
+  header .brand svg {
+    width: 28px;
+  }
+  header .gap-4 {
+    gap: 9px;
+  }
+  .nav-link {
+    font-size: 12px;
+  }
+  .theme {
+    width: 34px;
+    height: 34px;
+  }
+}
 .environment,
 .sectiontitle span,
 .stamp {

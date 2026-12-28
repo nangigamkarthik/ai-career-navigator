@@ -10,6 +10,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.config import Settings, database_url
 from app.health import Live, Probe, Readiness
+from app.identity.router import router as identity_router
+from app.identity.service import RegistrationService
 
 
 @asynccontextmanager
@@ -29,7 +31,12 @@ async def lifespan(app: FastAPI):
         hide_parameters=True,
         connect_args={"connect_timeout": 2, "options": "-c statement_timeout=800"},
     )
-    app.state.readiness = Readiness(async_sessionmaker(engine), head, settings.timeout)
+    sessions = async_sessionmaker(engine)
+    app.state.readiness = Readiness(sessions, head, settings.timeout)
+    app.state.registration = RegistrationService(sessions)
+    app.state.registration_origins = {
+        f"http://{host}:{settings.web_port}" for host in ("127.0.0.1", "localhost")
+    }
     try:
         yield
     finally:
@@ -42,6 +49,7 @@ def get_readiness(request: Request) -> Readiness:
 
 def create_app() -> FastAPI:
     api = FastAPI(title="Career Navigator", version="1.0.0", lifespan=lifespan)
+    api.include_router(identity_router)
 
     @api.get("/api/v1/health/live")
     async def live(response: Response) -> Live:

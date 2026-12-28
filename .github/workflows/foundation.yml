@@ -32,8 +32,8 @@ jobs:
           npm run typecheck
           npm test
           npx playwright install --with-deps chromium
-      - name: PostgreSQL integration
-        run: python3 tests/integration/compose_smoke.py
+      - name: PostgreSQL integration and disposable registration tests
+        run: python3 tests/integration/compose_smoke.py --browser
       - name: Compose production build and browser smoke tests
         run: |
           CONFIG=$(python3 scripts/configure.py)

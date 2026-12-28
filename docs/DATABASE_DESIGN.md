@@ -1,6 +1,6 @@
 # PostgreSQL data design
 
-Logical target, introduced incrementally through reviewed Alembic revisions. Phase 1 creates only migration bookkeeping and the schema baseline. No product tables exist yet.
+The baseline and [0002_users](../apps/backend/migrations/versions/0002_users.py) are implemented. The remaining tables are designs. The API role has column-specific insert privileges on `id`, `email_key` and `password_hash` only. Forced row-level security permits new active members. There is no user read or update policy yet. Login must introduce a separate, narrowly scoped credential lookup. Downgrading this revision would remove accounts, so never run it against stored user data without explicit approval.
 
 ## Relationships
 

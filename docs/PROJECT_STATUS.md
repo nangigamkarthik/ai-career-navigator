@@ -1,19 +1,27 @@
 # Project status
 
-**2026-12-21 · Phase 1 complete · Project foundation**
+**2026-12-22 · Phase 2 in progress · Identity and career profiles**
 
 | Area | State |
 | --- | --- |
 | Initial repository | Empty Git repository on master, no commits, tracked files, configured remotes or pre-existing user changes observed |
 | Completed | Product scope and pilot proposal, technology decisions, system and sequence diagrams, logical schema, v1 contract, AI and security plans, delivery roadmap, task ownership and learning material |
-| Implemented features | Database roles and baseline migration, live and ready probes, generated contract, Next.js status page and local test workflow |
-| In progress | No active implementation. Foundation running locally at [System status](http://127.0.0.1:3210) |
-| Pending | Phases 2–9, user pilot and all career product features |
+| Implemented features | Foundation, database roles, status page and health probes. I20a adds migration 0002, registration API, typed client and form |
+| In progress | [Local registration](http://127.0.0.1:3210/register) on branch `codex/i20a-registration`. Synthetic accounts only |
+| Pending | Login, session rotation and revocation, settings and account rights, verified career profiles, then Phases 3–9 |
 | Important decisions | Local modular monolith, PostgreSQL, evidence-backed immutable versions, deterministic estimates, optional local inference, no external processing by default |
 | Known issues | Windows application control blocked the Python virtual environment launcher. Use the Linux test target. npm's primary registry reported a certificate timing error. TLS verification remained enabled using the public Yarn mirror |
 | Technical debt | React lint plugin limits ESLint compatibility to the deprecated 9.x series. Revisit on upgrade. Evaluate resource limits under load. Install no model until license and resource needs are checked |
-| Blockers | Docker Desktop Linux engine started successfully. Hosted CI has not run. No remote is configured |
-| Next task | [I20a](TASKS.md) · Define identity fixtures and test registration with the first product migration |
+| Blockers | Automatic approval review timed out for the combined Docker and browser command and the Git write requests. Hosted CI has not run |
+| Next task | Verify the combined I20a run and continue [I20b](TASKS.md) · Login and session issuance |
+
+## Phase 2 evidence
+
+All eight Playwright cases passed in Chrome on desktop and mobile viewports using the production frontend and an in-memory test API. Two distinct synthetic addresses were accepted. Scoping the form alert fixed a collision with the Next.js route announcement. See [reproduction and screenshots](TESTING.md). The separate PostgreSQL run below did not exercise the browser.
+
+The Docker test target passed 33 pytest cases. The frontend passed 9 Vitest cases, lint, TypeScript and formatting. Ruff passed. The production Compose build succeeded and the main local app applied migration `0002_users`. All three services were healthy, `/register` returned 200 and readiness reported database and schema ok. No hosted CI execution.
+
+The isolated database test migrated from 0001 to 0002, reapplied head, confirmed one member after concurrent 201 and 409 responses, checked role restrictions, simulated a stale schema and database outage, checked recovery and found no synthetic email, hash prefix or configured DB credentials in the captured service logs. Read the [registration lab](learning/02-registration.md).
 
 ## Environment observed
 

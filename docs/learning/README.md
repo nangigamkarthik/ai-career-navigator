@@ -10,7 +10,7 @@ The goal is to explain a design, predict what will happen when it fails, and pro
 | --- | --- | --- |
 | 0 · Design | Requirements, modularity, ER diagrams, contracts, invariants, trade-offs | [Trace an approval and calculate a score](00-design-lab.md) |
 | 1 · Foundation | HTTP, TypeScript, React rendering, FastAPI, SQLAlchemy sessions, PostgreSQL, Alembic, Compose, CI | [Predict a readiness failure](01-foundation-prep.md) and [trace Refresh through the code](01-request-walkthrough.md) |
-| 2 · Identity | Hashing, JWTs, cookies, CSRF, relational keys, transactions, least privilege | Explain why a valid token cannot read someone else's project. Prove it with two test users |
+| 2.1 · Registration | Hashing, transactions, concurrency, least privilege and browser tests | [Trace registration and predict the final row count](02-registration.md) |
 | 3 · Intelligence | Text parsing, alias maps, sets, complexity, validation, queues and idempotency | Find why JavaScript falsely matched Java. Write a regression case |
 | 4 · Tailoring | Provider strategy, structured output, provenance, optimistic concurrency and rendering | Reject a fabricated metric and preserve the original bullet |
 | 5 · Retrieval | Embeddings, cosine similarity, lexical ranking, rank fusion, context windows and citations | Compare a keyword query with a paraphrase and inspect recall at five |

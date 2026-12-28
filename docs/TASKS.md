@@ -1,6 +1,6 @@
 # Prioritized backlog
 
-Order within a priority follows dependencies. Phase 0 is documentation only. P0 means required for the first working journey, P1 means planned portfolio capabilities and release work, P2 means optional. Only Phase 1 tickets are ready for implementation planning. Split later epics before coding. Each owner also owns tests inside the allowed module. The integrator alone reconciles shared files.
+Order within a priority follows dependencies. P0 means required for the first working journey, P1 means planned portfolio capabilities and release work, P2 means optional. Phase 2 is underway. Split later epics before coding. Each owner also owns tests inside the allowed module. The integrator alone reconciles shared files.
 
 ## M1 · A running system that explains when it is unavailable
 
@@ -29,9 +29,17 @@ F01 precedes any client/server split. F02 and F03 coordinate on the Python depen
 - [x] Required local formatting, lint, type, build, migration, backend, frontend, contract, integration and browser checks passed. Hosted CI remains unexecuted.
 - [x] Setup and learning walkthrough documented and locally rehearsed. Independent learner feedback is pending.
 
-## Next increment · I20a
+## I20a · Registration
+
+Implemented. All eight Chrome cases passed with the in-memory API, including keyboard behavior and duplicate rejection at both viewport sizes. Standalone PostgreSQL checks passed separately. Run [the combined suite](TESTING.md) to verify the final database count before closing I20a.
+
+Claimed by Codex on `codex/i20a-registration`. Scope includes the identity module, migration, app wiring and lock, shared contract, web registration page and proxy, Compose configuration, tests and documentation. M1 is complete. Login and session issuance are separate work.
 
 After M1, agree on the registration examples before touching client code. Work in `packages/api-contracts/`, `apps/backend/app/identity/`, `apps/backend/migrations/`, related backend tests and the shared docs. Define `POST /api/v1/auth/register`, normalize email, validate password bounds, hash with Argon2id and make duplicate submissions safe under concurrency. Require migration rehearsal, valid and invalid payload tests, concurrent duplicate tests, no hash or password in responses or logs, and all M1 checks. Add the registration screen when the endpoint works. Login and session rotation follow in separate increments.
+
+## I20b · Login and session issuance
+
+Depends on I20a. Define login, CSRF and session grant fixtures first. Work in the identity module, migrations, contracts, frontend auth and test paths. Provide a narrowly scoped credential lookup without table-wide access, Argon2 verification, generic failure responses, bounded attempts and short-lived access with revocable refresh sessions. Require tests for nonexistent, disabled and invalid accounts, expired grants and secure cookie settings before exposing sign-in. Rotation, logout and replay handling must work before enabling persistent sessions.
 
 ## Follow-on epics
 

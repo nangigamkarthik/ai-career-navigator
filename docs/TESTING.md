@@ -1,5 +1,29 @@
 # Testing and evidence
 
+## Phase 2 · Registration
+
+2026-12-22 — 33 backend tests and 9 frontend tests passed. The standalone Compose integration run passed, as did the build and local startup checks. Chrome passed all eight Playwright cases on the production frontend with an [in-memory test API](../apps/frontend/tests/browser-fixture.mjs). See the [desktop](screenshots/registration-desktop.png) and [mobile](screenshots/registration-mobile.png) captures. Edge exited at launch in the sandbox. Approval review timed out on the combined Compose and browser run and retry.
+
+For browser-only verification with Chrome installed, run from the root after installing frontend dependencies. Port 14328 must be free. The fixture starts the Next.js build, exercises the real proxy and expects two distinct synthetic addresses. Next warns about using `next start` with standalone output. Use Compose for the packaged application. This fixture cannot check SQL, password hashing or persistence.
+
+```powershell
+npm.cmd --prefix apps/frontend run build
+$env:BROWSER_CHANNEL = "chrome"
+Push-Location apps/frontend
+try { node tests/browser-fixture.mjs } finally { Pop-Location }
+```
+
+For full-stack verification use an available loopback port 13210 and installed Edge or Chrome. Both isolated harnesses set the disposable registration flag. Running ordinary browser tests skips account creation.
+
+```powershell
+$env:BROWSER_CHANNEL = "msedge"
+python tests/integration/compose_smoke.py --browser
+```
+
+Without `--browser`, the integration suite still applies the baseline, upgrades the schema, repeats migration, races two synthetic requests and checks one member row, the hash prefix, restricted privileges, schema mismatch, outage and restart. Browser mode adds desktop and mobile registration, duplicate submission, form validation and existing health tests. The temporary database is cleaned up after the run. The persistent app does not receive test accounts.
+
+Use [backend tests](../apps/backend/tests/test_registration.py) to study salt variation, exact length bounds, server validation and safe errors. See [frontend tests](../apps/frontend/tests/register.test.tsx) for origin checks and proxy redaction, and [Playwright](../apps/frontend/tests/browser/registration.e2e.mjs) for keyboard submission and real registration. Reuse the Docker and npm checks below for both phases.
+
 ## Phase 1 · Reproduce from PowerShell
 
 Use a running local Linux engine, host Python 3.11+ for orchestration and Node 24 for frontend checks. Run from the repository root. The [workflow](../.github/workflows/foundation.yml) runs the Linux equivalents. The backend test image also works when Windows policy blocks a Python virtual environment launcher.

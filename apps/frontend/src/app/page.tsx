@@ -9,13 +9,11 @@ import {
   Clock3,
   Database,
   Layers3,
-  Laptop,
-  Moon,
   RefreshCw,
   Server,
-  Sun,
 } from "lucide-react";
 import { check, type Health } from "./status";
+import Shell from "./shell";
 import Landscape from "./landscape";
 
 const overview: Record<Health, [string, string]> = {
@@ -76,7 +74,6 @@ const results: Record<Health, string[]> = {
 export default function StatusPage() {
   const [phase, setPhase] = useState<Health>("loading");
   const [time, setTime] = useState("");
-  const [dark, setDark] = useState(false);
   const current = useRef<AbortController | null>(null);
   const busy = phase === "loading";
   const healthy = phase === "ready";
@@ -107,7 +104,6 @@ export default function StatusPage() {
 
   useEffect(() => {
     const init = window.setTimeout(() => {
-      setDark(localStorage.getItem("theme") === "dark");
       void refresh();
     }, 0);
     const timer = window.setInterval(() => {
@@ -123,35 +119,7 @@ export default function StatusPage() {
   const HeroIcon = healthy ? Check : busy ? Activity : CircleAlert;
 
   return (
-    <div className={dark ? "screen dark" : "screen"}>
-      <header>
-        <div className="wrap flex items-center justify-between">
-          <div className="brand flex items-center">
-            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-              <rect width="36" height="36" rx="11" fill="#136f5a" />
-              <path d="M7 26 17 7l4.7 8.6-3.1 5.8-1.7-3L13 26Z" fill="white" />
-              <path d="m18.5 26 7.3-14 3.5 6.2-4.2 7.8Z" fill="#a7ebbd" />
-            </svg>
-            Career Navigator
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="environment">
-              <Laptop size={16} />
-              Local environment
-            </span>
-            <button
-              className="theme"
-              aria-label={dark ? "Use light theme" : "Use dark theme"}
-              onClick={() => {
-                localStorage.setItem("theme", dark ? "light" : "dark");
-                setDark(!dark);
-              }}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
-          </div>
-        </div>
-      </header>
+    <Shell>
       <main className="wrap">
         <div className="heading flex items-center justify-between gap-3">
           <h1>System status</h1>
@@ -224,6 +192,6 @@ export default function StatusPage() {
           )}
         </div>
       </main>
-    </div>
+    </Shell>
   );
 }

@@ -2,11 +2,13 @@
 
 A local-first career workspace for turning verified experience into job-specific resumes. The first release will let someone see which requirements they can support, correct the evidence, and approve each change before export.
 
-**Phase 1 · Foundation** — A Next.js status page checks a FastAPI service, PostgreSQL connectivity and the Alembic migration revision. User accounts and resume processing are future milestones. See [project status](docs/PROJECT_STATUS.md) and [the backlog](docs/TASKS.md).
+**Phase 2 · Local registration** — The [status page](http://127.0.0.1:3210) checks the API, database and migration revision. [Register](http://127.0.0.1:3210/register) creates a member in the local database. Use synthetic details and a unique test password. Accounts persist across restarts. Sign-in, email verification, account deletion and resume processing are pending. See [project status](docs/PROJECT_STATUS.md) and [the backlog](docs/TASKS.md).
 
 [Desktop screenshot](docs/screenshots/status-desktop.png) · [Mobile screenshot](docs/screenshots/status-mobile.png)
 
 ## Learn while building
+
+Follow [registration from form to database](docs/learning/02-registration.md) to learn how Argon2id, transactions and a unique constraint work together. The [isolated test suite](docs/TESTING.md) creates disposable synthetic accounts.
 
 Start with the [learning path](docs/learning/README.md), then follow a [real request through the code](docs/learning/01-request-walkthrough.md) and practice with the [interview notes](docs/learning/INTERVIEW_PREP.md).
 

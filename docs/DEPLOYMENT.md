@@ -1,6 +1,6 @@
 # Deployment plan
 
-Phase 1 runs locally. Follow the [quick start](../README.md). No remote environment is provisioned.
+The foundation and registration run locally. Follow the [quick start](../README.md). The migration runner upgrades the existing local volume through `0002_users`. Rebuild both API and web when changing the contract. Use the configured loopback host and port for the entire registration request. No remote environment is provisioned.
 
 ## Local preflight
 

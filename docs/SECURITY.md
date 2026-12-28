@@ -4,6 +4,13 @@ Design targets only. Protect credentials, contact details, resumes, application 
 
 ## Abuse cases and controls
 
+### I20a · Implemented local registration controls
+
+- Accept same-origin loopback JSON POSTs with a declared body length of at most 4096 bytes. Reject unrecognized fields. Neither proxy forwards browser cookies nor does registration issue a session. Validation errors include only allowlisted field names.
+- Use argon2-cffi with Argon2id, 64 MiB, three passes and one lane, plus library-generated salts. Two simultaneous hash slots and a sliding limit of 12 admitted attempts per minute bound work for this single-process local setup. Rate state resets on restart and is shared by all local users.
+- Database privileges and forced insertion policy restrict account creation to ordinary members. The API role cannot read the users table. The one-statement conflict path avoids unique violation details in logs.
+- A 409 reveals whether an address is taken. Do not enable public registration until email verification, account discovery protection, distributed throttling, HTTPS and retention controls are reviewed. Synthetic accounts only during development. Registration does not verify ownership of an inbox.
+
 | Priority and failure | Required control | Verification |
 | --- | --- | --- |
 | Critical · Another user reads a resume, job, download or vector | Resolve actor server-side. Use owner predicates, composite FKs and forced row policies. Set transaction-local owner on a non-owner runtime role without BYPASSRLS. Separate migration role. Scope storage and job outputs too | Two accounts swap IDs across every object type, pooled connections and search. Return no data or existence hint |

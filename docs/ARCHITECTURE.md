@@ -63,6 +63,8 @@ A factory selects enabled model strategies and storage adapters from validated s
 
 ## Authentication sequence
 
+The implemented registration path is separate from the planned login sequence below. The browser posts credentials to the same-origin Next.js route. FastAPI validates and normalizes the request. RegistrationService budgets work and hashes off the event loop before opening a transaction. The repository executes one parameterized insert. PostgreSQL resolves concurrent duplicates. Success creates a member without a session. See [the request trace](learning/02-registration.md).
+
 ```mermaid
 sequenceDiagram
     participant B as Browser
