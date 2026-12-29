@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 · Phase 5.4
+
+- Added private saved learning plans, practice tasks and project guides for nine paths, estimated hours, reversible progress and conflict recovery.
+- Added [step-by-step notes](learning/05-roadmaps.md) and [interview questions](learning/INTERVIEW_PREP.md) on duplicate requests, ownership and stale writes.
+
 ## 2026-12-29 · Phase 5.3
 
 - Added career path comparison for nine starter checklists with reviewed skill references, missing evidence, practice projects and a separate state for reviews with no skill entries.

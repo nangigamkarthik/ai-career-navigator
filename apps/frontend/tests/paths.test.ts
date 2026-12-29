@@ -19,7 +19,7 @@ function request(method = "GET", token = "Bearer synthetic") {
       "content-type": "application/json",
       "content-length": "2",
     },
-    body: method === "POST" ? "{}" : undefined,
+    body: ["POST", "PATCH"].includes(method) ? "{}" : undefined,
   });
 }
 it("limits career comparisons to authenticated GET and POST on the fixed path", async () => {
@@ -49,4 +49,21 @@ it("keeps private career results out of caches and hides upstream failures", asy
   const failure = await proxy(request("POST"), route);
   expect(failure.status).toBe(409);
   expect(await failure.text()).not.toContain("sentinel");
+});
+it("restricts plan task updates to the authenticated nested route", async () => {
+  const send = vi.fn().mockResolvedValue(Response.json({ revision: 2 }));
+  vi.stubGlobal("fetch", send);
+  const path = crypto.randomUUID() + "/tasks/" + crypto.randomUUID();
+  expect((await proxy(request("PATCH", ""), "roadmaps", path)).status).toBe(
+    401,
+  );
+  expect((await proxy(request("GET"), "roadmaps", path)).status).toBe(404);
+  expect(
+    (await proxy(request("PATCH"), "roadmaps", path + "/../me")).status,
+  ).toBe(404);
+  expect(send).not.toHaveBeenCalled();
+  const res = await proxy(request("PATCH"), "roadmaps", path);
+  expect(res.status).toBe(200);
+  expect(res.headers.get("cache-control")).toBe("no-store");
+  expect(send.mock.calls[0][0].pathname).toBe("/api/v1/roadmaps/" + path);
 });

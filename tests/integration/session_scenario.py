@@ -403,6 +403,35 @@ def profiles(first, second):
     assert backend["estimate"] == 20 and analytics["estimate"] == 0
     assert backend["evidence"][2]["fact_id"] == skill["id"]
     print("PASS career comparison, evidence IDs, owner isolation and validation")
+    request = {"snapshot_id": snapshot["id"], "path_id": "backend"}
+    check("roadmaps", 401, user={})
+    check("roadmaps", 404, request, user=second)
+    check("roadmaps", 422, {**request, "path_id": "unknown"})
+    check("roadmaps", 422, {**request, "tasks": []})
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        replies = list(pool.map(lambda _: call("roadmaps", request, first), range(2)))
+    assert sorted(r[0] for r in replies) == [200, 201], [r[0] for r in replies]
+    plan = replies[0][1]
+    assert plan == replies[1][1] and plan["total"] == 5 and plan["estimated_hours"] == 14
+    saved_plan = "roadmaps/" + plan["id"]
+    assert check("roadmaps", 200, user=second) == []
+    check(saved_plan, 404, user=second)
+    task = saved_plan + "/tasks/" + plan["tasks"][0]["id"]
+    tick = {"revision": 1, "completed": True}
+    check(task, 404, tick, user=second, verb="PATCH")
+    check(task, 422, {**tick, "completed": 1}, verb="PATCH")
+    check(saved_plan + "/tasks/" + plan["id"], 404, tick, verb="PATCH")
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        codes = list(pool.map(lambda _: call(task, tick, first, verb="PATCH")[0], range(2)))
+    assert sorted(codes) == [200, 409], codes
+    updated = check(saved_plan, 200)
+    assert (
+        updated["revision"] == 2 and updated["completed"] == 1 and updated["remaining_hours"] == 12
+    )
+    assert check("roadmaps", 200)[0]["completed"] == 1
+    assert check("roadmaps", 200, request) == updated
+    assert check(task, 200, {"completed": False, "revision": 2}, verb="PATCH")["completed"] == 0
+    print("PASS private plans, duplicate create, concurrent progress and undo")
     query = {"query": "parser"}
     check("search", 401, query, user={})
     check("search", 422, {**query, "owner_id": "forged"})
@@ -448,6 +477,8 @@ def profiles(first, second):
     check("matches/" + match_id, 404)
     check(draft_path, 404)
     check(version, 404)
+    check(saved_plan, 404)
+    assert check("roadmaps", 200) == []
     check(paths, 404, choices)
     assert check("search", 200, query)["insufficient"]
     print("PASS private search, citations, filters, alias, abstention, edit and cascade")

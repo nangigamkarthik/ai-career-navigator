@@ -115,6 +115,10 @@ class PathComparison(BaseModel):
 
 
 def compare(selection, snapshot, current, catalog):
+    return coverage(selection.path_ids, snapshot, current, catalog)
+
+
+def coverage(path_ids, snapshot, current, catalog):
     confirmed = {
         str(f.id): f.data.skill_id for f in current if f.collection == "skills" and f.confirmed_at
     }
@@ -132,7 +136,7 @@ def compare(selection, snapshot, current, catalog):
             raise stale()
         reviewed[names[skill]] = fact["id"]
     results = []
-    for slug in selection.path_ids:
+    for slug in path_ids:
         spec = PATHS[slug]
         evidence = [SkillSupport(name=s, fact_id=reviewed.get(s)) for s in spec.skills]
         gaps = [s.name for s in evidence if s.fact_id is None]
@@ -158,10 +162,14 @@ async def careers(service, token, selection=None):
                 snapshot_id=snap.id if snap else None,
                 number=snap.number if snap else None,
             )
-        profile = await store.read()
-        if not await store.owns_snapshot(selection.snapshot_id):
-            raise missing()
-        snap = await store.latest_snapshot()
-        if not snap or snap.id != selection.snapshot_id:
-            raise stale()
-        return compare(selection, snap, profile.facts, await store.catalog())
+        return await reviewed(store, selection.snapshot_id, selection.path_ids)
+
+
+async def reviewed(store, snapshot_id, path_ids):
+    profile = await store.read()
+    if not await store.owns_snapshot(snapshot_id):
+        raise missing()
+    snap = await store.latest_snapshot()
+    if not snap or snap.id != snapshot_id:
+        raise stale()
+    return coverage(path_ids, snap, profile.facts, await store.catalog())

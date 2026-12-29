@@ -139,9 +139,9 @@ def credentials():
 
 
 def session_replay():
-    scenario = (ROOT / "tests/integration/session_scenario.py").read_text()
+    compose("cp", "tests/integration/session_scenario.py", "api:/tmp/session_scenario.py")
     compose("cp", "apps/backend/tests/resume_samples.py", "api:/tmp/resume_samples.py")
-    compose("exec", "-T", "-e", "PYTHONPATH=/tmp", "api", "python", "-c", scenario)
+    compose("exec", "-T", "api", "python", "/tmp/session_scenario.py")
     assert sql("SELECT count(*) FROM sessions WHERE revoked_at IS NOT NULL") == "2"
     assert sql("SELECT count(*) FROM account_settings WHERE revision=2") == "2"
     assert sql("SELECT count(*) FROM refresh_tokens WHERE used_at IS NOT NULL") == "1"
@@ -178,8 +178,8 @@ def wait_for_cleanup(expected):
 def deletion():
     compose("stop", "worker")
     reset_api_budget()
-    scenario = (ROOT / "tests/integration/session_scenario.py").read_text()
-    compose("exec", "-T", "api", "python", "-c", scenario, "--erasure")
+    compose("cp", "tests/integration/session_scenario.py", "api:/tmp/session_scenario.py")
+    compose("exec", "-T", "api", "python", "/tmp/session_scenario.py", "--erasure")
     sql((ROOT / "tests/integration/erasure.sql").read_text())
     compose("start", "worker")
     wait_for_cleanup(1)
@@ -201,7 +201,7 @@ def run():
     assert sql("SELECT version_num FROM alembic_version") == "0001_baseline"
     compose("up", "-d", "--build", "--wait", "--wait-timeout", "90", "api", "worker")
     compose("run", "--rm", "--no-deps", "migrate")
-    assert sql("SELECT version_num FROM alembic_version") == "0012_versions"
+    assert sql("SELECT version_num FROM alembic_version") == "0013_roadmaps"
     compose(
         "exec",
         "-T",
@@ -223,12 +223,12 @@ assert os.listdir('/run/intake')==['parser.sock']
     # Simulate an older release in the isolated fixture. No application schema is modified.
     sql("UPDATE alembic_version SET version_num = 'older_fixture'")
     probe("ready", 503, "schemaBehind")
-    sql("UPDATE alembic_version SET version_num = '0012_versions'")
+    sql("UPDATE alembic_version SET version_num = '0013_roadmaps'")
     compose("stop", "db")
     probe("live", 200, "live")
     probe("ready", 503, "databaseDown")
     compose("up", "-d", "--wait", "--wait-timeout", "60", "db")
-    assert sql("SELECT version_num FROM alembic_version") == "0012_versions"
+    assert sql("SELECT version_num FROM alembic_version") == "0013_roadmaps"
     assert sql("SELECT count(*) FROM users") == "1"
     probe("ready", 200, "ready")
     session_replay()
@@ -244,6 +244,9 @@ assert os.listdir('/run/intake')==['parser.sock']
     assert sql("SELECT count(*) FROM profiles") == "1"
     assert sql("SELECT count(*) FROM profile_facts") == "5"
     assert sql("SELECT count(*) FROM profile_snapshots") == "0"
+    assert sql("SELECT count(*) FROM learning_tasks") == "0"
+    assert sql("SELECT count(*) FROM learning_roadmaps") == "0"
+    assert sql("SELECT has_table_privilege('navigator_worker','learning_tasks','SELECT')") == "f"
     if "--browser" in sys.argv:
         samples = runpy.run_path(str(ROOT / "apps/backend/tests/resume_samples.py"))
         ENV["SYNTHETIC_RESUME"] = base64.b64encode(samples["sample_pdf"]()).decode()
@@ -268,6 +271,12 @@ assert os.listdir('/run/intake')==['parser.sock']
         assert sql("SELECT count(*) FROM users") == "9"
         assert sql("SELECT count(*) FROM profiles") == "3"
         assert sql("SELECT count(*) FROM profile_snapshots") == "2"
+        assert sql("SELECT count(*) FROM learning_roadmaps") == "2"
+        assert sql("SELECT count(*) FROM learning_tasks WHERE completed_at IS NOT NULL") == "2"
+        assert (
+            sql("SET ROLE navigator_app; SELECT count(*) FROM learning_roadmaps").splitlines()[-1]
+            == "0"
+        )
         assert sql("SELECT count(*) FROM match_analyses") == "0"
         assert sql("SELECT count(*) FROM change_sets") == "0"
         assert sql("SELECT count(*) FROM resume_versions") == "0"

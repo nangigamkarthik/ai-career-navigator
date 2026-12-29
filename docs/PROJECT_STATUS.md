@@ -1,6 +1,6 @@
 # Project status
 
-**2026-12-29 · Phase 5.3 · Career path comparison**
+**2026-12-29 · Phase 5.4 · Saved learning plans**
 
 | Area | State |
 | --- | --- |
@@ -14,12 +14,13 @@
 | Approval | Immutable versions per comparison, text preview and temporary Classic PDF. The template uses the display name and reviewed entries only. Limited Latin font coverage |
 | Search | Private keyword, optional semantic and hybrid search over confirmed profile facts, recent approved versions and current reviewed job requirements |
 | Career paths | Compare two of nine study paths using current confirmed skills in the latest retained review. Includes evidence, gaps and practice suggestions |
-| Pending | Saved roadmaps and progress, live Ollama tailoring evaluation, generated assistant responses and Phases 6–9 |
+| Learning plans | [Private practice tasks](learning/05-roadmaps.md) with estimated time, project guides, saved progress and conflict detection. Account JSON v1 does not export plans |
+| Pending | Live Ollama tailoring evaluation, generated assistant responses and Phases 6–9 |
 | Important decisions | Local modular monolith, PostgreSQL, evidence-backed immutable versions, deterministic estimates, optional local inference, no external processing by default |
 | Known issues | Windows application control blocked the Python virtual environment launcher. Use the Linux test target. npm's primary registry reported a certificate timing error. TLS verification remained enabled using the public Yarn mirror |
 | Technical debt | React lint plugin limits ESLint compatibility to the deprecated 9.x series. Revisit on upgrade. Evaluate resource limits under load. Install no model until license and resource needs are checked |
 | Limits | Loopback only. English heading rules, no OCR or automatic confirmation. Account JSON v1 excludes profiles and resumes. GitHub Actions runs on pushes. No external app deployment |
-| Next task | [R50d](TASKS.md) · Suggested Phase 5.4 learning plans and progress |
+| Next task | [R50e](TASKS.md) · Suggested Phase 5.5 private assistant with evidence and abstention |
 
 ## Phase 5 evidence
 

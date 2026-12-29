@@ -7,6 +7,7 @@ import type {
   paths,
 } from "../../../../../packages/api-contracts/schema";
 import Landscape from "../landscape";
+import { useRoadmaps } from "./roadmaps";
 import "./paths.css";
 
 type Schema = components["schemas"];
@@ -22,6 +23,7 @@ export default function CareerPaths({
   profile: () => void;
 }) {
   const [options, setOptions] = useState<Schema["PathOptions"]>();
+  const roadmaps = useRoadmaps(access);
   const [choice, setChoice] = useState<[string, string]>([
     "backend",
     "analytics",
@@ -82,6 +84,7 @@ export default function CareerPaths({
         </div>
       </div>
       <section className="career-panel" aria-busy={busy}>
+        {roadmaps.panel}
         <h2>Compare skills</h2>
         <p>
           Each checklist has five example skills. Coverage measures confirmed
@@ -180,6 +183,9 @@ export default function CareerPaths({
                   </ul>
                   <h4>Practice project</h4>
                   <p>{p.project}</p>
+                  {options?.snapshot_id &&
+                    p.estimate !== null &&
+                    roadmaps.button(p.path_id, p.title, options.snapshot_id)}
                 </article>
               ))}
             </div>

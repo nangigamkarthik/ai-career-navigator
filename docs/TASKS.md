@@ -131,3 +131,9 @@ Implemented the [three-way comparison](learning/05-semantic.md). See [verificati
 Claimed by Codex as sole integrator after R50b. Scope covers career rubric, matching router, typed contract, proxy, settings and path comparison, tests and study docs. No progress storage or generated advice in this increment.
 
 Implemented the [two-path comparison](learning/05-career-paths.md). See [verification](TESTING.md). Suggested R50d for Phase 5.4 is a saved learning plan with progress tracking.
+
+## Phase 5.4 · R50d
+
+Claimed by Codex as sole integrator after R50c. Scope covers roadmap generation, migration 0013, task progress, matching routes, API contract, private proxy, paths panel, tests, docs, study materials and GitHub publication.
+
+Implemented [saved plans and progress](learning/05-roadmaps.md). See [verification](TESTING.md). Suggested R50e for Phase 5.5 covers a private assistant that cites retrieved evidence and declines unsupported questions.

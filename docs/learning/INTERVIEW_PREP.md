@@ -1,5 +1,19 @@
 # Interview prep · Explain decisions with evidence
 
+## Phase 5.4 · Saved plans and concurrent edits
+
+Start with the [worked example](05-roadmaps.md). Use the [integration assertions](../../tests/integration/session_scenario.py) to explain each guarantee.
+
+**How do you handle a lost response after saving?** Retry the same path and review. A unique database key includes the authenticated owner. One request creates the plan with HTTP 201. A repeat returns the same plan with 200, keeping completed tasks.
+
+**Why combine a lock with a revision?** The lock serializes writes while the transaction runs. The revision detects stale information the browser read before that transaction began. A stale update gets 409 and the client reloads. Holding a database lock while someone studies would waste connections.
+
+**How do you prevent one user changing another user's task?** Derive the owner from the session, filter by owner, plan and task, and enforce database policies and composite foreign keys. A foreign plan returns 404. Guessing a UUID gives no access.
+
+**How would you test this?** Send two saves concurrently and check for one ID. Send two updates at revision 1 and expect one success and one conflict. Reload in a browser, verify the saved checkbox and undo it. Repeat access with a second account.
+
+**Quick calculation** — Completing the project first leaves 8 of 14 estimated hours. Why only 20% on the progress bar? The bar counts one of five tasks. Hours weight tasks differently. Neither measure certifies a skill.
+
 ## Phase 5.3 · Career path comparison
 
 **How do you make a recommendation explainable?** The comparison reports a checklist, individual fact references, missing evidence and the denominator. Five equally weighted example skills make arithmetic easy to check. They cannot represent the requirements of every employer.

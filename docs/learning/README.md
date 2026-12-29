@@ -1,5 +1,7 @@
 # Learn by building
 
+**Phase 5.4** · [Build a saved plan and debug a two-tab race](05-roadmaps.md). Practice tracing a request through React, FastAPI and PostgreSQL, then try the [interview questions](INTERVIEW_PREP.md).
+
 **Revision pack** — [Study guide with code links](REVIEW.md) · [Printable guide](../../output/pdf/Career-Navigator-Study-Guide.pdf). Work through one page at a time, then try explaining the example without the answer.
 
 The goal is to explain a design, predict what will happen when it fails, and prove the explanation with a small test. You already know programming fundamentals. Start by connecting them to one user action.

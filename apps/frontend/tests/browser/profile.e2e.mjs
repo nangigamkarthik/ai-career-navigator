@@ -8,7 +8,7 @@ test("save, review and revisit career facts without promoting planned work", asy
     process.env.DISPOSABLE_REGISTRATION !== "1",
     "Disposable accounts only",
   );
-  test.setTimeout(90000);
+  test.setTimeout(120000);
   const button = (name) => page.getByRole("button", { name, exact: true });
   const section = (name) =>
     page
@@ -116,6 +116,30 @@ test("save, review and revisit career facts without promoting planned work", asy
       path: info.outputPath("paths.png"),
       fullPage: true,
     });
+    await button("Save plan for Backend development").click();
+    const plans = page.getByRole("region", { name: "Learning plans" });
+    await expect(plans).toContainText("0 of 5 tasks complete");
+    const task = plans.getByRole("checkbox").first();
+    await task.click();
+    await expect(plans).toContainText("1 of 5 tasks complete");
+    await expect(plans).toContainText("12 of 14 hours left");
+    await page.reload();
+    await button("Career paths").click();
+    await button("Open plan for Backend development").click();
+    await expect(task).toBeChecked();
+    await task.click();
+    await expect(plans).toContainText("0 of 5 tasks complete");
+    await task.click();
+    await expect(plans).toContainText("1 of 5 tasks complete");
+    await expect(
+      plans.getByRole("link", { name: "Project guide" }),
+    ).toHaveAttribute("href", "https://fastapi.tiangolo.com/tutorial/");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await plans.screenshot({ path: info.outputPath("roadmap.png") });
     await button("Account settings").click();
     await button("Resumes").click();
     await expect(button("Choose file")).toBeEnabled();

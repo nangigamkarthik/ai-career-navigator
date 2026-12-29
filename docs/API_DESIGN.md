@@ -1,5 +1,7 @@
 # REST contracts · v1
 
+Phase 5.4 implements authenticated `GET /roadmaps` for summaries, `POST /roadmaps` with `path_id` and `snapshot_id` for creation (201 with Location, 200 on replay), `GET /roadmaps/{id}` for detail and `PATCH /roadmaps/{id}/tasks/{task_id}` with a boolean `completed` and positive integer `revision`. PATCH returns the full plan. Reload on 409. Foreign resources return 404 and invalid inputs return 422. See [ADR 0015](decisions/0015-learning-plans.md).
+
 The health probes, registration, login, CSRF bootstrap, refresh, logout, preferences, account export, job status, download, account deletion, career profile, skill catalog and manual confirmation are implemented. All routes are relative to `/api/v1`. See [OpenAPI](../packages/api-contracts/openapi.json), [TypeScript definitions](../packages/api-contracts/schema.d.ts) and [probe examples](../packages/api-contracts/probes.json). The health proxy emits HTTP 502 with `{"status":"unreachable"}` on invalid upstream data, timeout or failed connection. Version breaking changes under a new prefix.
 
 ## Shared conventions
@@ -146,9 +148,9 @@ The job status and download endpoints in the next table are introduced in Phase 
 | Method and path | Request | Success |
 | --- | --- | --- |
 | POST `/career-recommendations` | `{snapshot_id:id,path_ids:[id]}` | 200 `{paths:[{path_id:id,estimate:number?,evidence:[id],gaps:[string]}]}` |
-| GET or POST `/roadmaps` | POST `{path_id:id,snapshot_id:id}` | Page or 202 JobRef resolving to Roadmap |
+| GET or POST `/roadmaps` | POST `{path_id:slug,snapshot_id:id}` | Owner summaries or synchronous 201 Roadmap, 200 on existing plan. One plan per path and review |
 | GET `/roadmaps/{id}` | — | `Roadmap{tasks:[{id,label,resource_url?,completed:bool}],estimated_hours:int?}` |
-| PATCH `/roadmaps/{id}/tasks/{task_id}` | `{completed:bool,revision:int}` | Roadmap |
+| PATCH `/roadmaps/{id}/tasks/{task_id}` | `{completed:bool,revision:int}` | Updated Roadmap or 409 on revision conflict. A missing or foreign task returns 404 |
 | GET or POST `/conversations` | POST `{title}` | Page or 201 Conversation |
 | GET or POST `/conversations/{id}/messages` | POST `{body,source_ids:[id]}` up to 4,000 characters | Page of `Message{role,body,citations:[{document_id:id,span:[int,int]}]}` or 202 JobRef |
 | POST `/interviews` | `{job_id:id,difficulty,category}` | 202 JobRef resolving to Session |

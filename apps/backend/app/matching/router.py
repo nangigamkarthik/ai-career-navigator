@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Request, Response
 
+from app import roadmaps
 from app.career import PathComparison, PathOptions, PathSelection, careers
 from app.identity.router import BODY_ERRORS, ERRORS, Bearer, IdentityRoute
 from app.identity.schemas import Problem
@@ -89,3 +90,36 @@ async def career_options(token: Bearer, svc: Service) -> PathOptions:
 @router.post("/career-recommendations")
 async def compare_careers(token: Bearer, svc: Service, data: PathSelection) -> PathComparison:
     return await careers(svc, token, data)
+
+
+@router.get("/roadmaps")
+async def plans(token: Bearer, svc: Service) -> list[roadmaps.PlanSummary]:
+    async with svc.scoped(token) as store:
+        return await roadmaps.library(store)
+
+
+@router.post("/roadmaps", status_code=201, responses={200: {"model": roadmaps.Roadmap}})
+async def save_plan(
+    token: Bearer, svc: Service, data: roadmaps.CreatePlan, response: Response
+) -> roadmaps.Roadmap:
+    async with svc.scoped(token) as store:
+        result, created = await roadmaps.create(store, data)
+    if not created:
+        response.status_code = 200
+    else:
+        response.headers["Location"] = f"/api/v1/roadmaps/{result.id}"
+    return result
+
+
+@router.get("/roadmaps/{id}")
+async def get_plan(token: Bearer, svc: Service, id: UUID) -> roadmaps.Roadmap:
+    async with svc.scoped(token) as store:
+        return await roadmaps.read(store, id)
+
+
+@router.patch("/roadmaps/{id}/tasks/{task_id}")
+async def update_task(
+    token: Bearer, svc: Service, id: UUID, task_id: UUID, data: roadmaps.Progress
+) -> roadmaps.Roadmap:
+    async with svc.scoped(token) as store:
+        return await roadmaps.update(store, id, task_id, data)

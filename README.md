@@ -1,5 +1,7 @@
 # AI Career Navigator & Resume Tailor
 
+**Phase 5.4 · Saved learning plans** — In **Account settings → Career paths**, compare two paths using a review with confirmed skills, then choose **Save learning plan**. Tick an exercise, reload and reopen the plan to verify progress. [Follow the walkthrough](docs/learning/05-roadmaps.md).
+
 **Phase 5.3 · Career paths** — Confirm skills in Career profile, open **Account settings → Career paths** and compare two example checklists. Each card shows reviewed evidence, gaps and one suggested practice project. [Try a worked example](docs/learning/05-career-paths.md).
 
 **Phase 5.2 · Local semantic search** — Open **Job matching → Search evidence → Search method** to compare Keywords, Related meaning and Hybrid. To enable the optional CPU model on a new clone, run `python apps/backend/app/retrieval/model.py` from the repository root before starting Compose. [Setup](docs/DEPLOYMENT.md) · [Experiment and study notes](docs/learning/05-semantic.md). Keywords work without a model.

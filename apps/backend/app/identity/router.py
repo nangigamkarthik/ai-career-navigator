@@ -104,6 +104,10 @@ class IdentityRoute(APIRoute):
             except StaleSettings:
                 return problem(409, "stale_settings", "Settings changed. Load the latest version.")
             except RequestValidationError as exc:
+                if "/roadmaps" in self.path:
+                    return problem(
+                        422, "invalid_roadmap", "Check the path, review and task progress."
+                    )
                 if self.path.endswith("/search"):
                     return problem(422, "invalid_search", "Check the keywords and source.")
                 if self.path.endswith("/career-recommendations"):

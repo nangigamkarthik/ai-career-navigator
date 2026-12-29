@@ -41,6 +41,7 @@ export async function proxy(
     | "jobs"
     | "search"
     | "career-recommendations"
+    | "roadmaps"
     | "matches"
     | "tailorings"
     | "resume-versions"
@@ -68,8 +69,20 @@ export async function proxy(
     pdf ||
     versions ||
     op === "career-recommendations" ||
+    op === "roadmaps" ||
     op === "search";
-  if (op === "career-recommendations") {
+  if (op === "roadmaps") {
+    const parts = id?.split("/") ?? [];
+    const allowed = !id
+      ? ["GET", "POST"].includes(request.method)
+      : uuid.test(parts[0]) &&
+        ((parts.length === 1 && request.method === "GET") ||
+          (parts.length === 3 &&
+            parts[1] === "tasks" &&
+            uuid.test(parts[2]) &&
+            request.method === "PATCH"));
+    if (!allowed) return fail(404);
+  } else if (op === "career-recommendations") {
     if (id || !["GET", "POST"].includes(request.method)) return fail(404);
   } else if (op === "search") {
     if (id || request.method !== "POST") return fail(404);

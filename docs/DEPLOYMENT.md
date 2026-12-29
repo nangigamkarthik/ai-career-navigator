@@ -1,5 +1,7 @@
 # Deployment plan
 
+Phase 5.4 requires Alembic head `0013_roadmaps`. The existing Compose migration service creates both tables before API readiness. Rebuild the API and web services together. No additional credentials or model are required. Downgrading drops saved progress.
+
 ## Phase 5.2 · Optional MiniLM setup
 
 Run `python apps/backend/app/retrieval/model.py` from the checkout with internet access. This explicit installer downloads the public tokenizer and quantized ONNX export from the pinned Hugging Face revision. It checks both digests in the [adapter](../apps/backend/app/retrieval/model.py). Use the x86-64 CPU build with AVX2. Allow about 24 MB for the two files plus runtime and working memory. Keep the ignored `.tools/minilm` folder out of Git. Compose mounts only that folder into the API read-only. Restart the API when replacing previously loaded assets.

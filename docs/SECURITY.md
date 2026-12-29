@@ -1,5 +1,7 @@
 # Threat model and release checklist
 
+Learning plans use session-scoped reads and writes plus forced row-level security. The server supplies task text and project links. Only following a guide opens an external site, without a referrer. Removing the source review cascades to the plan and its tasks. Completion does not change profile facts.
+
 Career comparison derives the owner from the live session. It rejects foreign reviews, superseded reviews and unconfirmed or changed skill evidence. The browser cannot submit scores, weights or arbitrary skill lists. No model or outside service receives the comparison.
 
 Phase 5.2 restricts embeddings to the same owner-filtered passages. Model installation fetches only pinned public files. The API verifies hashes and loads local bytes without remote model code or user-selected paths. It never sends private text to a model provider. The process caches the public runtime. Vectors and scores are transient. A nonblocking process lock, batch limit and soft time budget bound work. A native call can outlast the soft budget.

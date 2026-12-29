@@ -1,5 +1,25 @@
 # Testing and evidence
 
+## Phase 5.4 · Saved learning plans
+
+The [Python tests](../apps/backend/tests/test_roadmaps.py) cover all nine paths, including zero gaps, and reject forged fields and ambiguous checkbox values. Local results include 182 passing backend tests, 34 passing frontend tests, 90 Python files checked by Ruff and a successful frontend production build.
+
+[API checks](../tests/integration/session_scenario.py) race two saves and two updates, test owner isolation and reverse a completion. The [browser test](../apps/frontend/tests/browser/profile.e2e.mjs) checks estimated time, reload, undo and the guide link on desktop and mobile viewports. The disposable database checks persisted completions and access without a session. Use [the synthetic walkthrough](learning/05-roadmaps.md) for a manual demo. Viewport emulation does not establish physical device compatibility.
+
+Run from the repository root with Docker Desktop and Chrome available. The MiniLM mount uses the optional Phase 5.2 setup.
+
+```powershell
+docker build --target test -t navigator-tests -f apps/backend/Dockerfile .; if ($LASTEXITCODE){exit 1}; docker run --rm -v "$PWD/.tools/minilm:/models/minilm:ro" navigator-tests python -m pytest -q --tb=short
+.\apps\backend\.venv\Scripts\ruff.exe check apps/backend tests scripts
+.\apps\backend\.venv\Scripts\ruff.exe format --check apps/backend tests scripts
+Push-Location apps/frontend
+foreach ($check in @("check-format","typecheck","lint","test","build")) {npm.cmd run $check; if ($LASTEXITCODE){throw $check}}
+Pop-Location
+$env:BROWSER_CHANNEL="chrome"; python tests/integration/compose_smoke.py --browser
+git -c core.safecrlf=false diff --check
+git diff --cached --check
+```
+
 ## Phase 5.3 · Career comparison
 
 The pinned Python container passed 167 tests including [all 36 path pairs](../apps/backend/tests/test_career.py), null estimates without skill evidence, changed confirmation and invalid selections. Ruff checked 87 files. Frontend formatting, type checking, lint and a production build passed. After the build, two more [private proxy cases](../apps/frontend/tests/paths.test.ts) brought the suite to 33 passing tests. The isolated [API scenario](../tests/integration/session_scenario.py) verified inaccessible reviews, input validation, actual fact references, coverage and removal.
