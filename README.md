@@ -1,5 +1,7 @@
 # AI Career Navigator & Resume Tailor
 
+**Phase 5.5 · Career assistant** — Open **Account settings → Job matching → Career assistant**. Check a confirmed skill or find mentions in reviewed records with numbered excerpts. [Try the example](docs/learning/05-assistant.md).
+
 **Phase 5.4 · Saved learning plans** — In **Account settings → Career paths**, compare two paths using a review with confirmed skills, then choose **Save learning plan**. Tick an exercise, reload and reopen the plan to verify progress. [Follow the walkthrough](docs/learning/05-roadmaps.md).
 
 **Phase 5.3 · Career paths** — Confirm skills in Career profile, open **Account settings → Career paths** and compare two example checklists. Each card shows reviewed evidence, gaps and one suggested practice project. [Try a worked example](docs/learning/05-career-paths.md).

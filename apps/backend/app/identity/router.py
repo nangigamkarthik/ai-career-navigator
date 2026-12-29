@@ -108,6 +108,8 @@ class IdentityRoute(APIRoute):
                     return problem(
                         422, "invalid_roadmap", "Check the path, review and task progress."
                     )
+                if self.path.endswith("/assistant"):
+                    return problem(422, "invalid_question", "Check the question.")
                 if self.path.endswith("/search"):
                     return problem(422, "invalid_search", "Check the keywords and source.")
                 if self.path.endswith("/career-recommendations"):

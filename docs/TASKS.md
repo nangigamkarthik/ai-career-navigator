@@ -137,3 +137,9 @@ Implemented the [two-path comparison](learning/05-career-paths.md). See [verific
 Claimed by Codex as sole integrator after R50c. Scope covers roadmap generation, migration 0013, task progress, matching routes, API contract, private proxy, paths panel, tests, docs, study materials and GitHub publication.
 
 Implemented [saved plans and progress](learning/05-roadmaps.md). See [verification](TESTING.md). Suggested R50e for Phase 5.5 covers a private assistant that cites retrieved evidence and declines unsupported questions.
+
+## Phase 5.5 · R50e
+
+Claimed by Codex as sole integrator. R50a retrieval, approved versions and confirmed facts are available. Scope covers retrieval and matching routes, validation, generated contract, private proxy, job library assistant, tests, teaching notes, docs and GitHub publication.
+
+Implemented the [single-turn assistant](learning/05-assistant.md). See [verification](TESTING.md). Proposed W60a for Phase 6.1 covers private application tracking with status changes and history.

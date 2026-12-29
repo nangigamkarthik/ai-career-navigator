@@ -1,5 +1,7 @@
 # Threat model and release checklist
 
+The assistant accepts only a question. It derives scope from the session, reads the authorized corpus on each request and treats source content as display text. No conversation is stored. The UI clears prior answers on edit. Ask again to reflect changes in another tab.
+
 Learning plans use session-scoped reads and writes plus forced row-level security. The server supplies task text and project links. Only following a guide opens an external site, without a referrer. Removing the source review cascades to the plan and its tasks. Completion does not change profile facts.
 
 Career comparison derives the owner from the live session. It rejects foreign reviews, superseded reviews and unconfirmed or changed skill evidence. The browser cannot submit scores, weights or arbitrary skill lists. No model or outside service receives the comparison.

@@ -1,5 +1,21 @@
 # Testing and evidence
 
+## Phase 5.5 · Career assistant
+
+Local checks passed for 202 Python tests, 35 frontend tests and Ruff across 92 Python files. [Synthetic cases](../apps/backend/tests/test_assistant.py) include alias handling, near misses, hostile text, duplicate citations and source offsets. These checks test fixed rules. There is no free-form model benchmark.
+
+The [API scenario](../tests/integration/session_scenario.py) checks a second owner, malformed questions, an edited project and a removed resume. The [browser test](../apps/frontend/tests/browser/profile.e2e.mjs) asks about PostgreSQL, opens the citation, changes to a hiring prediction and verifies refusal. [Try the manual demo](learning/05-assistant.md).
+
+Regenerate contracts from the root, then use the same Docker, Ruff, frontend and isolated Playwright commands in Phase 5.4 below. Run `npm.cmd run format` in apps/frontend before the frontend checks if editing the client.
+
+```powershell
+$env:PYTHONPATH="$PWD/.tools/compat311"
+Push-Location apps/backend
+python export_contract.py
+npm.cmd --prefix ../frontend run contract
+Pop-Location
+```
+
 ## Phase 5.4 · Saved learning plans
 
 The [Python tests](../apps/backend/tests/test_roadmaps.py) cover all nine paths, including zero gaps, and reject forged fields and ambiguous checkbox values. Local results include 182 passing backend tests, 34 passing frontend tests, 90 Python files checked by Ruff and a successful frontend production build.

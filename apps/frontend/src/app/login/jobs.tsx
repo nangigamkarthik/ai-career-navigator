@@ -18,6 +18,7 @@ import type {
 import Landscape from "../landscape";
 import Tailoring from "./tailoring";
 import EvidenceSearch from "./evidence-search";
+import Assistant from "./assistant";
 
 type Types = components["schemas"];
 type Job = Types["Job"];
@@ -155,7 +156,9 @@ export default function Jobs({
   profile: () => void;
 }) {
   const [space, setSpace] = useState<Types["Workspace"]>();
-  const [searching, setSearching] = useState(false);
+  const [searching, setSearching] = useState<"search" | "assistant" | false>(
+    false,
+  );
   const [documents, setDocuments] = useState<Types["Summary"][]>([]);
   const [doc, setDoc] = useState("");
   const [text, setText] = useState("");
@@ -346,15 +349,27 @@ export default function Jobs({
           </button>
           <button
             disabled={busy}
-            aria-current={searching ? "page" : undefined}
+            aria-current={searching === "search" ? "page" : undefined}
             onClick={() =>
               leave(() => {
                 change();
-                setSearching(true);
+                setSearching("search");
               })
             }
           >
             <Search size={17} /> Search evidence
+          </button>
+          <button
+            disabled={busy}
+            aria-current={searching === "assistant" ? "page" : undefined}
+            onClick={() =>
+              leave(() => {
+                change();
+                setSearching("assistant");
+              })
+            }
+          >
+            <BriefcaseBusiness size={17} /> Career assistant
           </button>
           {!!space?.jobs.length && <small>Saved jobs</small>}
           {space?.jobs.map((j) => (
@@ -412,7 +427,9 @@ export default function Jobs({
             </div>
           )}
           <fieldset disabled={busy}>
-            {searching ? (
+            {searching === "assistant" ? (
+              <Assistant access={access} />
+            ) : searching ? (
               <EvidenceSearch access={access} />
             ) : match ? (
               <>

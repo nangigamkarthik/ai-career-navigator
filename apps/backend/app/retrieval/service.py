@@ -56,7 +56,7 @@ def passages(rows, names):
                     yield Passage(*base, label, "data/" + field, data[field])
 
 
-def retrieve(rows, catalog, query, mode):
+def vocabulary(catalog):
     names = {s["id"]: s["canonical_name"] for s in catalog}
     aliases = {
         alias.casefold(): s["canonical_name"].casefold()
@@ -64,6 +64,11 @@ def retrieve(rows, catalog, query, mode):
         for alias in s["aliases"]
         if TOKEN.fullmatch(alias) and TOKEN.fullmatch(s["canonical_name"])
     }
+    return names, aliases
+
+
+def retrieve(rows, catalog, query, mode):
+    names, aliases = vocabulary(catalog)
     return search_rank(passages(rows, names), query, aliases, mode)
 
 

@@ -5,6 +5,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
+it("keeps assistant questions on the private POST route", async () => {
+  const send = vi.fn();
+  vi.stubGlobal("fetch", send);
+  expect((await proxy(request("GET"), "assistant")).status).toBe(404);
+  expect((await proxy(request("POST", ""), "assistant")).status).toBe(401);
+  expect((await proxy(request("POST"), "assistant", "extra")).status).toBe(404);
+  expect(send).not.toHaveBeenCalled();
+});
 const route = "career-recommendations";
 const origin = "http://127.0.0.1:3210";
 function request(method = "GET", token = "Bearer synthetic") {

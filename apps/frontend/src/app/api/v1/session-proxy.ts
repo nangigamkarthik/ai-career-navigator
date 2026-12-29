@@ -40,6 +40,7 @@ export async function proxy(
     | "documents"
     | "jobs"
     | "search"
+    | "assistant"
     | "career-recommendations"
     | "roadmaps"
     | "matches"
@@ -70,7 +71,8 @@ export async function proxy(
     versions ||
     op === "career-recommendations" ||
     op === "roadmaps" ||
-    op === "search";
+    op === "search" ||
+    op === "assistant";
   if (op === "roadmaps") {
     const parts = id?.split("/") ?? [];
     const allowed = !id
@@ -84,7 +86,7 @@ export async function proxy(
     if (!allowed) return fail(404);
   } else if (op === "career-recommendations") {
     if (id || !["GET", "POST"].includes(request.method)) return fail(404);
-  } else if (op === "search") {
+  } else if (op === "search" || op === "assistant") {
     if (id || request.method !== "POST") return fail(404);
   } else if (matching) {
     const parts = id?.split("/") ?? [];

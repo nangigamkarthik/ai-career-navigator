@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · Phase 5.5
+
+- Added a local template-based Career assistant with cited skill checks, record mentions and abstention. Added [study notes](learning/05-assistant.md) and [interview practice](learning/INTERVIEW_PREP.md).
+
 ## 2026-12-29 · Phase 5.4
 
 - Added private saved learning plans, practice tasks and project guides for nine paths, estimated hours, reversible progress and conflict recovery.

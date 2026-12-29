@@ -235,6 +235,30 @@ test("save, review and revisit career facts without promoting planned work", asy
     await expect(preview.locator("option")).toHaveCount(2);
     await preview.getByRole("combobox").selectOption("1");
     await expect(preview).toContainText("Skills include PostgreSQL.");
+    await button("Career assistant").click();
+    const assistant = page.getByRole("region", { name: "Career assistant" });
+    await assistant
+      .getByLabel("Question template")
+      .selectOption("Is PostgreSQL a confirmed skill?");
+    await button("Ask assistant").click();
+    await expect(assistant).toContainText(
+      "Your profile lists PostgreSQL as a confirmed skill [1].",
+    );
+    await expect(assistant.locator("blockquote")).toHaveText("PostgreSQL");
+    await assistant.getByText("Source details").click();
+    await expect(assistant).toContainText("Characters 1–10");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await assistant.screenshot({ path: info.outputPath("assistant.png") });
+    await assistant.getByLabel("Your question").fill("Will I get hired?");
+    await expect(assistant.getByRole("article")).toHaveCount(0);
+    await button("Ask assistant").click();
+    await expect(assistant).toContainText("Insufficient evidence");
+    await button("Clear question").click();
+    await expect(button("Ask assistant")).toBeDisabled();
     await button("Search evidence").click();
     const keywords = page.getByRole("searchbox", { name: "Keywords" });
     await keywords.fill("Postgres");

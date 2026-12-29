@@ -463,10 +463,27 @@ def profiles(first, second):
     post = check("jobs/" + job_id, 200)
     job_hit = next(h for h in alias if h["source"] == "job")
     assert post["text"][job_hit["start"] : job_hit["end"]] == job_hit["excerpt"] == "Postgres"
+    prompt = {"question": "Is Postgres a confirmed skill?"}
+    check("assistant", 401, prompt, user={})
+    for invalid in ({"question": " "}, {"question": "x" * 161}, {**prompt, "owner_id": "foreign"}):
+        check("assistant", 422, invalid)
+    assert check("assistant", 200, prompt, user=second)["citations"] == []
+    answer = check("assistant", 200, prompt)
+    citation = answer["citations"][0]
+    assert citation["source_id"] == skill["id"] and citation["excerpt"] == "PostgreSQL"
+    assert check("assistant", 200, {"question": "Which jobs mention PostgreSQL?"})["citations"] == [
+        job_hit
+    ]
+    project = {"question": "Which projects mention parser?"}
+    assert "ongoing" in check("assistant", 200, project)["citations"][0]["label"]
+    resume_question = {"question": "Which resumes mention parser?"}
+    assert check("assistant", 200, resume_question)["citations"][0]["source_id"] == saved["id"]
+    assert check("assistant", 200, {"question": "Will I get hired?"})["insufficient"]
     assert check("search", 200, {"query": "search sentinel 6935"})["insufficient"]
     check("profile/confirm", 409, {"revision": 8, "fact_ids": [skill["id"]]})
     changed = check(path, 200, {"revision": 9, "description": "Updated"}, verb="PATCH")
     assert changed["confirmed_at"] is None
+    assert check("assistant", 200, project)["insufficient"]
     assert check("search", 200, {**query, "source": "profile"})["insufficient"]
     assert check("search", 200, query)["results"][0]["source_id"] == saved["id"]
     check(draft_path, 409)
@@ -478,6 +495,8 @@ def profiles(first, second):
     check(draft_path, 404)
     check(version, 404)
     check(saved_plan, 404)
+    assert check("assistant", 200, resume_question)["insufficient"]
+    print("PASS assistant attribution, isolation, abstention and source removal")
     assert check("roadmaps", 200) == []
     check(paths, 404, choices)
     assert check("search", 200, query)["insufficient"]

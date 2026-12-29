@@ -1,5 +1,7 @@
 # REST contracts · v1
 
+Phase 5.5 adds authenticated `POST /assistant` with `{"question":"Is PostgreSQL a confirmed skill?"}` (1–160 trimmed characters). Return 200 with `answer`, `citations` using search offsets, `insufficient` and `suggestion`. Unsupported questions and missing evidence have no citations. Invalid bodies return 422 and missing credentials return 401. Single-turn only. Conversation storage remains planned.
+
 Phase 5.4 implements authenticated `GET /roadmaps` for summaries, `POST /roadmaps` with `path_id` and `snapshot_id` for creation (201 with Location, 200 on replay), `GET /roadmaps/{id}` for detail and `PATCH /roadmaps/{id}/tasks/{task_id}` with a boolean `completed` and positive integer `revision`. PATCH returns the full plan. Reload on 409. Foreign resources return 404 and invalid inputs return 422. See [ADR 0015](decisions/0015-learning-plans.md).
 
 The health probes, registration, login, CSRF bootstrap, refresh, logout, preferences, account export, job status, download, account deletion, career profile, skill catalog and manual confirmation are implemented. All routes are relative to `/api/v1`. See [OpenAPI](../packages/api-contracts/openapi.json), [TypeScript definitions](../packages/api-contracts/schema.d.ts) and [probe examples](../packages/api-contracts/probes.json). The health proxy emits HTTP 502 with `{"status":"unreachable"}` on invalid upstream data, timeout or failed connection. Version breaking changes under a new prefix.

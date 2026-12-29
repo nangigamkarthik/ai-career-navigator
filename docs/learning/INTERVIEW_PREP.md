@@ -1,5 +1,19 @@
 # Interview prep · Explain decisions with evidence
 
+## Phase 5.5 · Defending a cited answer
+
+[Trace the code](05-assistant.md) and [read the tests](../../apps/backend/tests/test_assistant.py). Practice each answer aloud, then change one assumption.
+
+**How is this different from an LLM-based RAG pipeline?** Both retrieve authorized context. This assistant uses an explicit question grammar and fixed wording. Every supported claim has a known source type. It runs without inference but rejects unfamiliar phrasing.
+
+**Why filter by owner before retrieval?** Ranking across accounts could leak private information or let unrelated rows crowd out relevant results. The session determines the owner, the query restricts rows and database policies enforce isolation. Test two users asking the same question.
+
+**What makes a citation trustworthy?** Verify the record, revision, field and exact character slice. Then test whether it supports the actual claim. An employer mentioning Python cannot prove the applicant knows Python.
+
+**How would you evaluate it?** Label answerable and unsupported questions separately. Measure correct answers among answerable cases, correct refusals among unsupported cases, exact quote matches and unauthorized disclosures. Always report denominators. Passing a small synthetic suite cannot predict accuracy on arbitrary questions.
+
+**Debugging exercise** — A project disappears from answers after a description edit. Check its confirmation timestamp before changing retrieval thresholds. Editing can clear confirmation. Ask again after review.
+
 ## Phase 5.4 · Saved plans and concurrent edits
 
 Start with the [worked example](05-roadmaps.md). Use the [integration assertions](../../tests/integration/session_scenario.py) to explain each guarantee.

@@ -9,6 +9,7 @@ from app.identity.router import BODY_ERRORS, ERRORS, Bearer, IdentityRoute
 from app.identity.schemas import Problem
 from app.matching.schemas import Comparison, Job, Match, Posting, Review, Workspace
 from app.matching.service import MatchingService
+from app.retrieval.assistant import Answer, Question, ask
 from app.retrieval.rank import SearchRequest, SearchResponse
 from app.retrieval.service import search
 
@@ -75,6 +76,11 @@ async def compare_job(token: Bearer, data: Comparison, response: Response, svc: 
 @router.get("/matches/{id}")
 async def read_match(token: Bearer, id: UUID, svc: Service) -> Match:
     return await svc.result(token, id)
+
+
+@router.post("/assistant")
+async def assistant(token: Bearer, svc: Service, data: Question) -> Answer:
+    return await ask(svc, token, data)
 
 
 @router.post("/search")

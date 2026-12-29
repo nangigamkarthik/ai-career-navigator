@@ -1,5 +1,7 @@
 # System architecture
 
+Phase 5.5 adds a [single-turn assistant](../apps/backend/app/retrieval/assistant.py) to Job matching. The API shares the retrieval corpus and aliases, then applies question-specific source checks and returns cited templates. [ADR 0016](decisions/0016-evidence-assistant.md) records limits.
+
 Phase 5.4 adds a [saved plan service](../apps/backend/app/roadmaps.py) and [React panel](../apps/frontend/src/app/login/roadmaps.tsx) alongside comparison. The API reuses the reviewed checklist inside the authenticated transaction. See [ADR 0015](decisions/0015-learning-plans.md).
 
 Phase 5.3 uses [career comparison](../apps/backend/app/career.py) within the scoped matching service. The server returns a versioned rubric and validates the selected review and two paths. The [web panel](../apps/frontend/src/app/login/paths.tsx) renders coverage and practice suggestions. See [ADR 0014](decisions/0014-career-comparison.md).
