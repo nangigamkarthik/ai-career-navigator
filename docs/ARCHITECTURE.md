@@ -1,5 +1,7 @@
 # System architecture
 
+Phase 5.3 uses [career comparison](../apps/backend/app/career.py) within the scoped matching service. The server returns a versioned rubric and validates the selected review and two paths. The [web panel](../apps/frontend/src/app/login/paths.tsx) renders coverage and practice suggestions. See [ADR 0014](decisions/0014-career-comparison.md).
+
 Phase 5.2 reuses the authenticated SQL corpus. [MiniLM](../apps/backend/app/retrieval/model.py) runs inside the API process on a worker thread after the database transaction. [Ranking](../apps/backend/app/retrieval/semantic.py) uses request-local vectors and exact cosine with optional reciprocal rank fusion. See [ADR 0013](decisions/0013-local-embeddings.md). No new database extension or service.
 
 ## Phase 5.1 · Search

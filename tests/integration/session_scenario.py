@@ -391,6 +391,18 @@ def profiles(first, second):
     assert snapshot["number"] == 1 and len(snapshot["facts"]) == 2
     assert snapshot["facts"][0]["data"]["status"] == "ongoing"
     job_id, match_id, (draft_path, version, saved) = matching(check, second, snapshot, first)
+    paths = "career-recommendations"
+    check(paths, 401, user={})
+    assert len(check(paths, 200)["paths"]) == 9
+    assert check(paths, 200, user=second)["snapshot_id"] is None
+    choices = {"snapshot_id": snapshot["id"], "path_ids": ["backend", "analytics"]}
+    check(paths, 404, choices, user=second)
+    check(paths, 422, {**choices, "owner_id": "forged"})
+    check(paths, 422, {**choices, "path_ids": ["backend", "backend"]})
+    backend, analytics = check(paths, 200, choices)["paths"]
+    assert backend["estimate"] == 20 and analytics["estimate"] == 0
+    assert backend["evidence"][2]["fact_id"] == skill["id"]
+    print("PASS career comparison, evidence IDs, owner isolation and validation")
     query = {"query": "parser"}
     check("search", 401, query, user={})
     check("search", 422, {**query, "owner_id": "forged"})
@@ -436,6 +448,7 @@ def profiles(first, second):
     check("matches/" + match_id, 404)
     check(draft_path, 404)
     check(version, 404)
+    check(paths, 404, choices)
     assert check("search", 200, query)["insufficient"]
     print("PASS private search, citations, filters, alias, abstention, edit and cascade")
     check("jobs/" + job_id, 204, verb="DELETE", revision=2)

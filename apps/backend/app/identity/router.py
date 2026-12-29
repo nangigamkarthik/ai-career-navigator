@@ -106,6 +106,10 @@ class IdentityRoute(APIRoute):
             except RequestValidationError as exc:
                 if self.path.endswith("/search"):
                     return problem(422, "invalid_search", "Check the keywords and source.")
+                if self.path.endswith("/career-recommendations"):
+                    return problem(
+                        422, "invalid_paths", "Choose two different career paths and a review."
+                    )
                 if matching:
                     return problem(
                         422, "invalid_comparison", "Check the posting and comparison inputs."

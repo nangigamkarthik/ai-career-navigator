@@ -4,6 +4,10 @@ The health probes, registration, login, CSRF bootstrap, refresh, logout, prefere
 
 ## Shared conventions
 
+### Phase 5.3 · Career comparison
+
+Authenticated GET `/career-recommendations` returns the nine starter paths, latest retained review ID and number if available. POST `{snapshot_id,path_ids}` on the same route with two distinct path slugs. Return rubric version, review number and ordered comparisons containing estimated coverage, skill rows with fact references, gaps and a practice project. Missing or foreign review returns 404. Superseded or edited evidence returns 409. Unknown or duplicate paths return 422.
+
 ### Phase 5.2 · Retrieval modes
 
 POST `/search` also accepts `mode` of `keyword` (default), `semantic` or `hybrid`. Return the effective mode, optional model revision, fallback reason and cited excerpts. All modes share the same authorized corpus. Related passages are suggestions only.

@@ -1,0 +1,52 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { proxy } from "../src/app/api/v1/session-proxy";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+const route = "career-recommendations";
+const origin = "http://127.0.0.1:3210";
+function request(method = "GET", token = "Bearer synthetic") {
+  vi.stubEnv("WEB_PORT", "3210");
+  return new Request(origin, {
+    method,
+    headers: {
+      origin,
+      host: "127.0.0.1:3210",
+      "sec-fetch-site": "same-origin",
+      authorization: token,
+      "content-type": "application/json",
+      "content-length": "2",
+    },
+    body: method === "POST" ? "{}" : undefined,
+  });
+}
+it("limits career comparisons to authenticated GET and POST on the fixed path", async () => {
+  const send = vi.fn();
+  vi.stubGlobal("fetch", send);
+  expect((await proxy(request("GET", ""), route)).status).toBe(401);
+  expect((await proxy(request("DELETE"), route)).status).toBe(404);
+  expect((await proxy(request(), route, "../me")).status).toBe(404);
+  expect(send).not.toHaveBeenCalled();
+});
+it("keeps private career results out of caches and hides upstream failures", async () => {
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({ paths: [], snapshot_id: null, number: null }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ detail: "private sentinel" }, { status: 409 }),
+    );
+  vi.stubGlobal("fetch", send);
+  const result = await proxy(request(), route);
+  expect(result.status).toBe(200);
+  expect(result.headers.get("cache-control")).toBe("no-store");
+  const [url, options] = send.mock.calls[0];
+  expect(url.pathname).toBe("/api/v1/" + route);
+  expect(options.headers.get("authorization")).toBe("Bearer synthetic");
+  const failure = await proxy(request("POST"), route);
+  expect(failure.status).toBe(409);
+  expect(await failure.text()).not.toContain("sentinel");
+});

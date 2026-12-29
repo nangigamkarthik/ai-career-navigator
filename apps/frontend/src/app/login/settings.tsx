@@ -17,6 +17,7 @@ import AccountExport from "./account-export";
 import CareerProfile from "./career";
 import Resumes from "./resumes";
 import Jobs from "./jobs";
+import CareerPaths from "./paths";
 import { ArrowRight } from "lucide-react";
 import DeleteAccount from "./delete-account";
 
@@ -59,6 +60,7 @@ export default function AccountSettings({
   const [career, setCareer] = useState(false);
   const [resumes, setResumes] = useState(false);
   const [jobs, setJobs] = useState(false);
+  const [paths, setPaths] = useState(false);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);
@@ -102,6 +104,19 @@ export default function AccountSettings({
     }
   }
 
+  if (paths)
+    return (
+      <Shell register accountTheme={theme}>
+        <CareerPaths
+          access={access}
+          back={() => setPaths(false)}
+          profile={() => {
+            setPaths(false);
+            setCareer(true);
+          }}
+        />
+      </Shell>
+    );
   if (jobs)
     return (
       <Shell register accountTheme={theme}>
@@ -170,6 +185,14 @@ export default function AccountSettings({
           onClick={() => setJobs(true)}
         >
           Job matching <ArrowRight size={16} />
+        </button>
+        <button
+          className="jobs-entry"
+          type="button"
+          disabled={disabled}
+          onClick={() => setPaths(true)}
+        >
+          Career paths <ArrowRight size={16} />
         </button>
         <form
           onSubmit={(event) => {

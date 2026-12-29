@@ -1,5 +1,30 @@
 # Testing and evidence
 
+## Phase 5.3 · Career comparison
+
+The pinned Python container passed 167 tests including [all 36 path pairs](../apps/backend/tests/test_career.py), null estimates without skill evidence, changed confirmation and invalid selections. Ruff checked 87 files. Frontend formatting, type checking, lint and a production build passed. After the build, two more [private proxy cases](../apps/frontend/tests/paths.test.ts) brought the suite to 33 passing tests. The isolated [API scenario](../tests/integration/session_scenario.py) verified inaccessible reviews, input validation, actual fact references, coverage and removal.
+
+The [browser scenario](../apps/frontend/tests/browser/profile.e2e.mjs) compares Backend development and Data analytics and switches to Data engineering. It checks viewport overflow and captures paths.png. See the [manual demonstration](learning/05-career-paths.md). This is a synthetic functional test. It cannot establish that the example checklists represent hiring criteria. No physical phone or labor market study was used.
+
+```powershell
+$env:PYTHONPATH="$PWD/.tools/compat311"
+Push-Location apps/backend
+python export_contract.py
+npm.cmd --prefix ../frontend run contract
+Pop-Location
+docker build --target test -t navigator-tests -f apps/backend/Dockerfile .
+docker run --rm -v "$PWD/.tools/minilm:/models/minilm:ro" navigator-tests python -m pytest -q --tb=short
+.\apps\backend\.venv\Scripts\ruff.exe check apps/backend tests scripts
+.\apps\backend\.venv\Scripts\ruff.exe format --check apps/backend tests scripts
+Push-Location apps/frontend
+foreach ($check in @("format","check-format","typecheck","lint","test","build")) {npm.cmd run $check}
+Pop-Location
+$env:BROWSER_CHANNEL="chrome"
+python tests/integration/compose_smoke.py --browser
+git -c core.safecrlf=false diff --check
+git diff --cached --check
+```
+
 ## Phase 5.2 · Local MiniLM evaluation
 
 The isolated Compose suite passed 14 Chrome cases across desktop and mobile viewports with MiniLM mounted. The API returned the requested semantic and hybrid modes for synthetic profile search. A second account had no hits. Both browsers checked the hybrid status and a cited profile result. Log checks and disposable volume cleanup passed. A separate run of `docker run --rm navigator-tests` without assets passed 160 tests and skipped the real-model comparison. An explicit missing-model check returned keyword results.

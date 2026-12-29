@@ -1,5 +1,7 @@
 # Threat model and release checklist
 
+Career comparison derives the owner from the live session. It rejects foreign reviews, superseded reviews and unconfirmed or changed skill evidence. The browser cannot submit scores, weights or arbitrary skill lists. No model or outside service receives the comparison.
+
 Phase 5.2 restricts embeddings to the same owner-filtered passages. Model installation fetches only pinned public files. The API verifies hashes and loads local bytes without remote model code or user-selected paths. It never sends private text to a model provider. The process caches the public runtime. Vectors and scores are transient. A nonblocking process lock, batch limit and soft time budget bound work. A native call can outlast the soft budget.
 
 Phase 5.1 search accepts only keywords and a source category in a private POST body. The owner comes from the live session. Owner predicates and existing forced row policies apply before ranking. No new cache, model or search history. Display excerpts as literal text. Rerun authorization and check revisions before using a passage in any future generated answer. A citation can be stale after a concurrent change.

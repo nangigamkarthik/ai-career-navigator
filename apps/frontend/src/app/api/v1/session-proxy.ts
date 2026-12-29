@@ -40,6 +40,7 @@ export async function proxy(
     | "documents"
     | "jobs"
     | "search"
+    | "career-recommendations"
     | "matches"
     | "tailorings"
     | "resume-versions"
@@ -66,8 +67,11 @@ export async function proxy(
     tailoring ||
     pdf ||
     versions ||
+    op === "career-recommendations" ||
     op === "search";
-  if (op === "search") {
+  if (op === "career-recommendations") {
+    if (id || !["GET", "POST"].includes(request.method)) return fail(404);
+  } else if (op === "search") {
     if (id || request.method !== "POST") return fail(404);
   } else if (matching) {
     const parts = id?.split("/") ?? [];

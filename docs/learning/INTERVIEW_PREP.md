@@ -1,5 +1,17 @@
 # Interview prep · Explain decisions with evidence
 
+## Phase 5.3 · Career path comparison
+
+**How do you make a recommendation explainable?** The comparison reports a checklist, individual fact references, missing evidence and the denominator. Five equally weighted example skills make arithmetic easy to check. They cannot represent the requirements of every employer.
+
+**Why can 0% and “Not assessed” mean different things?** A review containing only Excel has no overlap with the backend checklist. That is zero out of five. A review containing only projects has no skill evidence to assess. Returning null prevents the UI from presenting missing input as a score.
+
+**Why use a dictionary?** Build an index from current confirmed fact IDs to catalog IDs. Resolve reviewed skills once. Each checklist entry then needs one average constant-time lookup. This avoids scanning every fact for every entry.
+
+**Why keep embeddings separate?** A model can find a related or negated sentence. Only explicitly confirmed skill evidence earns coverage. The search and comparison features have different purposes.
+
+**What happens if a review changes in another tab?** An old retained review conflicts with the latest one. Removed and inaccessible review IDs return 404. A skill whose confirmation was cleared requires a new review. [Walk through the exercise](05-career-paths.md).
+
 ## Phase 5.2 · Embeddings and hybrid retrieval
 
 **Walk me through one query.** The API loads only records authorized for the live session. A local tokenizer and MiniLM model encode the query and passage windows. The code averages non-padding token vectors, normalizes them, ranks by cosine and optionally combines the results with keyword rankings. Every displayed suggestion points to a source excerpt.

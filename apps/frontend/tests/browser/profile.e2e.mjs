@@ -95,6 +95,28 @@ test("save, review and revisit career facts without promoting planned work", asy
   await expect(page.getByText("Entry removed.")).toBeVisible();
   await button("Account settings").click();
   if (process.env.SYNTHETIC_RESUME) {
+    await button("Career paths").click();
+    await expect(
+      page.getByRole("article", { name: "Backend development" }),
+    ).toContainText("20%");
+    await expect(
+      page.getByRole("article", { name: "Data analytics" }),
+    ).toContainText("0%");
+    await page.getByLabel("Second path").selectOption("data");
+    await button("Compare paths").click();
+    await expect(
+      page.getByRole("article", { name: "Data engineering" }),
+    ).toContainText("1 of 5 documented");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: info.outputPath("paths.png"),
+      fullPage: true,
+    });
+    await button("Account settings").click();
     await button("Resumes").click();
     await expect(button("Choose file")).toBeEnabled();
     const input = page.getByLabel("Resume file");

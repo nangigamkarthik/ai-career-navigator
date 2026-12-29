@@ -1,6 +1,6 @@
 # Project status
 
-**2026-12-28 · Phase 5.2 · Local semantic and hybrid retrieval**
+**2026-12-29 · Phase 5.3 · Career path comparison**
 
 | Area | State |
 | --- | --- |
@@ -8,17 +8,18 @@
 | Completed | Product scope and pilot proposal, technology decisions, system and sequence diagrams, logical schema, v1 contract, AI and security plans, delivery roadmap, task ownership and learning material |
 | Implemented features | Foundation, health probes, local registration, sign-in, session restore, rotation, replay revocation, editable preferences, private account exports, logout, account deletion, career profiles, a skill catalog and selected review snapshots |
 | Resume intake | Local PDF and DOCX parsing, private library, section warnings, source text, draft corrections and removal |
-| Git | Registration commit 376abb3, workspace through Phase 5.1 at 5395c99, then Phase 5.2 on main. Only synthetic examples belong in version control |
+| Git | Registration checkpoint 376abb3, workspace through Phase 5.1 at 5395c99, Phase 5.2 verified on GitHub at caf4d6e. Only synthetic examples belong in version control |
 | Job matching | Review pasted postings, confirm priorities, compare evidence, inspect coverage and revisit dated estimates |
 | Tailoring | Cited skill summaries and contextual bullets, optional local skill ranking, saved decisions and stale evidence checks |
 | Approval | Immutable versions per comparison, text preview and temporary Classic PDF. The template uses the display name and reviewed entries only. Limited Latin font coverage |
 | Search | Private keyword, optional semantic and hybrid search over confirmed profile facts, recent approved versions and current reviewed job requirements |
-| Pending | Live Ollama tailoring evaluation, career paths, generated assistant responses and Phases 6–9 |
+| Career paths | Compare two of nine study paths using current confirmed skills in the latest retained review. Includes evidence, gaps and practice suggestions |
+| Pending | Saved roadmaps and progress, live Ollama tailoring evaluation, generated assistant responses and Phases 6–9 |
 | Important decisions | Local modular monolith, PostgreSQL, evidence-backed immutable versions, deterministic estimates, optional local inference, no external processing by default |
 | Known issues | Windows application control blocked the Python virtual environment launcher. Use the Linux test target. npm's primary registry reported a certificate timing error. TLS verification remained enabled using the public Yarn mirror |
 | Technical debt | React lint plugin limits ESLint compatibility to the deprecated 9.x series. Revisit on upgrade. Evaluate resource limits under load. Install no model until license and resource needs are checked |
 | Limits | Loopback only. English heading rules, no OCR or automatic confirmation. Account JSON v1 excludes profiles and resumes. GitHub Actions runs on pushes. No external app deployment |
-| Next task | [R50c](TASKS.md) · Proposed Phase 5.3 career path comparison |
+| Next task | [R50d](TASKS.md) · Suggested Phase 5.4 learning plans and progress |
 
 ## Phase 5 evidence
 

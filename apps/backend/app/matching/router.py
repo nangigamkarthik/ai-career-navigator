@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Request, Response
 
+from app.career import PathComparison, PathOptions, PathSelection, careers
 from app.identity.router import BODY_ERRORS, ERRORS, Bearer, IdentityRoute
 from app.identity.schemas import Problem
 from app.matching.schemas import Comparison, Job, Match, Posting, Review, Workspace
@@ -78,3 +79,13 @@ async def read_match(token: Bearer, id: UUID, svc: Service) -> Match:
 @router.post("/search")
 async def search_evidence(token: Bearer, svc: Service, data: SearchRequest) -> SearchResponse:
     return await search(svc, token, data)
+
+
+@router.get("/career-recommendations")
+async def career_options(token: Bearer, svc: Service) -> PathOptions:
+    return await careers(svc, token)
+
+
+@router.post("/career-recommendations")
+async def compare_careers(token: Bearer, svc: Service, data: PathSelection) -> PathComparison:
+    return await careers(svc, token, data)

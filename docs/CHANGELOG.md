@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 · Phase 5.3
+
+- Added career path comparison for nine starter checklists with reviewed skill references, missing evidence, practice projects and a separate state for reviews with no skill entries.
+- Added the [comparison exercise](learning/05-career-paths.md) and interview notes on explainable estimates and missing data.
+
 ## 2026-12-28 · Phase 5.2
 
 - Added optional on-device MiniLM inference, exact cosine similarity and hybrid rank fusion with keyword fallback. No stored embeddings or change to qualification scores.

@@ -24,6 +24,7 @@ The goal is to explain a design, predict what will happen when it fails, and pro
 | 4.2 · Approval and PDF | Transactions, version history, job leases and text layout | [Race two approvals and reopen the first version](04-approval.md) |
 | 5.1 · Evidence search | Lexical ranking, sliding windows, owner scoping, Recall@5 and MRR | [Trace a keyword match and explain a missed paraphrase](05-search.md) |
 | 5.2 · Local semantic search | Embeddings, masked pooling, cosine similarity, rank fusion and fallback | [Reproduce the three-way comparison](05-semantic.md) |
+| 5.3 · Career paths | Versioned rules, dictionaries, explicit evidence and missing data | [Compare two paths and predict the effect of adding SQL](05-career-paths.md) |
 | 6 · Product workflows | State machines, forms, cache invalidation and analytical denominators | Trace one status change from board to table and response rate |
 | 7 · Evaluation | Frozen datasets, baselines, percentiles, retries, tracing and cost | Compare two methods on identical cases and explain a quality versus latency trade-off |
 | 8 · Readiness | Threat modeling, test pyramid, accessibility, load profiles and failure recovery | Diagnose a slow request before adding a cache |

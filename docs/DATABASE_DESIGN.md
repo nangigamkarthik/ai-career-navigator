@@ -1,5 +1,7 @@
 # PostgreSQL data design
 
+Phase 5.3 uses the existing skills, profile facts and snapshots. The nine starter checklists are versioned in application code. Comparison is read-only. Catalog tables and persistent learning plans described below remain design proposals.
+
 Phase 5.1 reads existing facts, catalog, approved versions, matches and job descriptions on migration 0012. [Search SQL](../apps/backend/app/retrieval/service.py) filters owners inside each branch, selects current jobs before checking confirmation, and limits versions after filtering. No stored chunks, new privileges or schema changes.
 
 [Migration 0012](../apps/backend/migrations/versions/0012_versions.py) links each resume_versions record to its owner, draft and comparison. Draft IDs are unique and numbers are unique per owner and comparison. The application can insert and read a snapshot. It cannot edit it. PDF jobs have a unique owner and key hash pair, a renewable-by-reclaim lease after 30 seconds and a 15-minute lifetime. Both tables force row security and cascade from the draft.

@@ -125,3 +125,9 @@ Suggested R50b for Phase 5.2 covers a license-reviewed local embedding candidate
 Claimed by Codex as sole integrator after R50a. Scope covers retrieval, local model setup, locked dependencies, Compose API mount, generated contracts, search UI, benchmark, tests, Git publication and learning docs.
 
 Implemented the [three-way comparison](learning/05-semantic.md). See [verification](TESTING.md). Suggested R50c for Phase 5.3 covers career path comparison using reviewed facts and explicit gaps. Learning progress and generated assistant responses remain separate increments.
+
+## Phase 5.3 · R50c
+
+Claimed by Codex as sole integrator after R50b. Scope covers career rubric, matching router, typed contract, proxy, settings and path comparison, tests and study docs. No progress storage or generated advice in this increment.
+
+Implemented the [two-path comparison](learning/05-career-paths.md). See [verification](TESTING.md). Suggested R50d for Phase 5.4 is a saved learning plan with progress tracking.
