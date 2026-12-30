@@ -1,5 +1,7 @@
 # Deployment plan
 
+Phase 6.2 requires Alembic head `0015_details`. Existing rows keep null values until edited. Rebuild both services. Downgrading drops the four optional fields.
+
 Phase 6.1 requires Alembic head `0014_tracker`. Rebuild the web and API services together using Compose. The migration adds the two tracking tables. Downgrading removes tracking history.
 
 Phase 5.4 requires Alembic head `0013_roadmaps`. The existing Compose migration service creates both tables before API readiness. Rebuild the API and web services together. No additional credentials or model are required. Downgrading drops saved progress.

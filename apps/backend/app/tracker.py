@@ -1,10 +1,10 @@
 """Owner-scoped tracking of manually reported application progress."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from app.matching.schemas import missing, stale
 from app.matching.service import latest
@@ -30,6 +30,30 @@ class Transition(Input):
     status: Status
 
 
+class Details(Input):
+    revision: int = Field(strict=True, ge=1, le=2147483647)
+    recruiter: str | None = Field(max_length=240, min_length=1)
+    notes: str | None = Field(max_length=4000, min_length=1)
+    applied_on: date | None
+    follow_up_at: AwareDatetime | None
+
+    @field_validator("applied_on", mode="before")
+    @classmethod
+    def calendar_day(cls, value):
+        if value is not None and (not isinstance(value, str) or len(value) != 10):
+            raise ValueError("Use a calendar date")
+        return value
+
+    @field_validator("applied_on", "follow_up_at", mode="before")
+    @classmethod
+    def iso_text(cls, value):
+        if value is not None and (
+            not isinstance(value, str) or value[4:5] != "-" or value[7:8] != "-"
+        ):
+            raise ValueError("Use ISO dates")
+        return value
+
+
 class Event(BaseModel):
     revision: int
     status: Status
@@ -37,6 +61,10 @@ class Event(BaseModel):
 
 
 class Application(BaseModel):
+    recruiter: str | None
+    notes: str | None
+    applied_on: date | None
+    follow_up_at: datetime | None
     id: UUID
     job_id: UUID
     title: str
@@ -54,7 +82,8 @@ def validate_change(current, change):
 
 
 async def listing(store, id=None):
-    sql = """SELECT a.id,a.job_id,j.title,j.company,j.number,a.revision,e.revision AS step,e.status,e.occurred_at
+    sql = """SELECT a.id,a.job_id,j.title,j.company,j.number,a.revision,e.revision AS step,e.status,e.occurred_at,
+      a.recruiter,a.notes,a.applied_on,a.follow_up_at
       FROM public.job_applications a
       JOIN public.job_descriptions j ON (j.owner_id,j.id)=(a.owner_id,a.job_id)
       JOIN public.application_events e ON (e.owner_id,e.application_id)=(a.owner_id,a.id)
@@ -66,6 +95,10 @@ async def listing(store, id=None):
     for row in rows:
         if row.id not in result:
             result[row.id] = Application(
+                recruiter=row.recruiter,
+                notes=row.notes,
+                applied_on=row.applied_on,
+                follow_up_at=row.follow_up_at,
                 id=row.id,
                 job_id=row.job_id,
                 title=row.title,
@@ -142,6 +175,24 @@ async def advance(store, id, change):
     if not revision:
         raise stale()
     await record(store, id, revision, change.status)
+    return await read(store, id)
+
+
+async def edit(store, id, data):
+    current = await read(store, id)
+    if current.revision != data.revision:
+        raise stale()
+    changed = (
+        await store.query(
+            """UPDATE public.job_applications
+      SET revision=revision+1,recruiter=:recruiter,notes=:notes,applied_on=:applied_on,follow_up_at=:follow_up_at
+      WHERE owner_id=:owner AND id=:id AND revision=:revision RETURNING revision""",
+            id=id,
+            **data.model_dump(),
+        )
+    ).scalar_one_or_none()
+    if changed is None:
+        raise stale()
     return await read(store, id)
 
 

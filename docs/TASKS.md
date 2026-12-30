@@ -149,3 +149,9 @@ Implemented the [single-turn assistant](learning/05-assistant.md). See [verifica
 Claimed by Codex as sole integrator after R50e. Scope covers migration 0014, tracker service, matching routes, contract, private proxy, job library UI, tests, study materials, shared docs and GitHub publication. Existing confirmed job series supply the job identity.
 
 Implemented [manual tracking and history](learning/06-tracker.md). See [verification](TESTING.md). Proposed W60b for Phase 6.2 covers application details, notes, recruiter contacts and in-app follow-ups.
+
+## Phase 6.2 · W60b
+
+Claimed by Codex as sole integrator after W60a. Scope covers migration 0015, tracker, matching routes, contracts, frontend tracker, tests, documentation, learning and GitHub publication.
+
+Implemented [application details and reminders](learning/06-details.md). See [verification](TESTING.md). Suggested W60c for Phase 6.3 links approved resume versions to applications.

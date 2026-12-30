@@ -6,6 +6,7 @@ import type {
   paths,
 } from "../../../../../packages/api-contracts/schema";
 import "./tracker.css";
+import ApplicationDetails from "./application-details";
 
 type Schema = components["schemas"];
 type Item = Schema["Application"];
@@ -46,6 +47,14 @@ export default function Tracker({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
   const [sort, setSort] = useState("recent");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const due = items.filter(
+    (a) => a.follow_up_at && Date.parse(a.follow_up_at) <= now,
+  ).length;
   const headers = () => ({ Authorization: "Bearer " + access() });
   const available = jobs.filter((j) => j.confirmed);
   const visible = items.filter(
@@ -56,6 +65,12 @@ export default function Tracker({
       ),
   );
   if (sort === "role") visible.sort((a, b) => a.title.localeCompare(b.title));
+  if (sort === "follow")
+    visible.sort(
+      (a, b) =>
+        (a.follow_up_at ? Date.parse(a.follow_up_at) : Infinity) -
+        (b.follow_up_at ? Date.parse(b.follow_up_at) : Infinity),
+    );
   const current = visible.find((a) => a.id === selected);
   function choose(id: string) {
     setSelected(id);
@@ -76,6 +91,8 @@ export default function Tracker({
     setConfirm(false);
     try {
       await action();
+      setNow(Date.now());
+      return true;
     } catch (code) {
       if (code === 409 || code === 404) {
         try {
@@ -92,12 +109,13 @@ export default function Tracker({
           code === 401
             ? "Sign in again."
             : code === 422
-              ? "Check the selected job and status."
+              ? "Check the job, status, dates and field lengths."
               : "Could not verify changes. Reload the tracker before retrying.",
         );
     } finally {
       setBusy(false);
     }
+    return false;
   }
   const init = useEffectEvent(() => void run(refresh));
   useEffect(() => {
@@ -134,6 +152,17 @@ export default function Tracker({
     if (filter) setFilter("");
     setNotice("Status updated to " + labels[item.status] + ".");
   }
+  async function saveDetails(a: Item, values: Schema["Details"]) {
+    const updated = read(
+      await api.PATCH(detail, {
+        headers: headers(),
+        params: { path: { id: a.id } },
+        body: values,
+      }),
+    );
+    setItems((old) => old.map((x) => (x.id === updated.id ? updated : x)));
+    setNotice("Application details saved.");
+  }
   async function remove(a: Item) {
     const r = await api.DELETE(detail, {
       headers: headers(),
@@ -159,6 +188,14 @@ export default function Tracker({
         <small>
           {a.company || "Company unspecified"} · v{a.number}
         </small>
+        {a.follow_up_at && (
+          <small className="track-follow">
+            {Date.parse(a.follow_up_at) <= now
+              ? "Follow-up due"
+              : "Next follow-up"}{" "}
+            · {when(a.follow_up_at)}
+          </small>
+        )}
       </button>
     );
   }
@@ -207,6 +244,18 @@ export default function Tracker({
           <p>Choose New job and confirm its requirements to start tracking.</p>
         )}
         <p role="status">{busy ? "Checking applications…" : notice}</p>
+        {due > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              resetFilters();
+              setSort("follow");
+              setTable(true);
+            }}
+          >
+            Follow-ups due · {due}
+          </button>
+        )}
         {items.length > 0 ? (
           <>
             <div className="track-inputs">
@@ -241,7 +290,8 @@ export default function Tracker({
               <label>
                 Sort by
                 <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                  <option value="recent">Recently updated</option>
+                  <option value="recent">Latest status</option>
+                  <option value="follow">Follow-up first</option>
                   <option value="role">Role A–Z</option>
                 </select>
               </label>
@@ -266,7 +316,7 @@ export default function Tracker({
                     <tr>
                       <th>Role</th>
                       <th>Status</th>
-                      <th>Updated</th>
+                      <th>Status updated</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -326,6 +376,11 @@ export default function Tracker({
                 ) : (
                   <p>This application is closed.</p>
                 )}
+                <ApplicationDetails
+                  key={current.id}
+                  item={current}
+                  save={(values) => run(() => saveDetails(current, values))}
+                />
                 <h4>Status history</h4>
                 <small>
                   Times shown in your local time zone, newest first.

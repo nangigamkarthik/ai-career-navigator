@@ -96,6 +96,18 @@
             "title": "Allowed",
             "type": "array"
           },
+          "applied_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied On"
+          },
           "company": {
             "anyOf": [
               {
@@ -106,6 +118,18 @@
               }
             ],
             "title": "Company"
+          },
+          "follow_up_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up At"
           },
           "history": {
             "items": {
@@ -124,9 +148,31 @@
             "title": "Job Id",
             "type": "string"
           },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
           "number": {
             "title": "Number",
             "type": "integer"
+          },
+          "recruiter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recruiter"
           },
           "revision": {
             "title": "Revision",
@@ -150,6 +196,10 @@
           }
         },
         "required": [
+          "recruiter",
+          "notes",
+          "applied_on",
+          "follow_up_at",
           "id",
           "job_id",
           "title",
@@ -754,6 +804,76 @@
           "confirm"
         ],
         "title": "DeletionRequest",
+        "type": "object"
+      },
+      "Details": {
+        "additionalProperties": false,
+        "properties": {
+          "applied_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied On"
+          },
+          "follow_up_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up At"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "recruiter": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recruiter"
+          },
+          "revision": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "recruiter",
+          "notes",
+          "applied_on",
+          "follow_up_at"
+        ],
+        "title": "Details",
         "type": "object"
       },
       "Document": {
@@ -3828,7 +3948,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Transition"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Transition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Details"
+                  }
+                ],
+                "title": "Data"
               }
             }
           },

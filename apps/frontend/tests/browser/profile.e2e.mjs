@@ -300,6 +300,16 @@ test("save, review and revisit career facts without promoting planned work", asy
     await expect(tracker).toContainText("Application saved.");
     await button("Mark Applied").click();
     await expect(tracker).toContainText("Status updated to Applied.");
+    await button("Edit details").click();
+    await tracker.getByLabel("Recruiter contact").fill("Sam · sam@example.com");
+    await tracker.getByLabel("Application date").fill("2025-01-15");
+    await tracker.getByLabel("Follow-up time").fill("2025-01-16T09:30");
+    await tracker
+      .getByLabel("Private notes")
+      .fill("Ask about the interview format.");
+    await button("Save details").click();
+    await expect(tracker).toContainText("Application details saved.");
+    await expect(tracker).toContainText("Follow-ups due · 1");
     await tracker.getByLabel("Find role or company").fill("Studio");
     await tracker.getByLabel("Filter by status").selectOption("applied");
     await expect(tracker).toContainText("1 of 1");
@@ -309,6 +319,17 @@ test("save, review and revisit career facts without promoting planned work", asy
     await button("Job matching").click();
     await button("Application tracker").click();
     await tracker.getByRole("button", { name: /Data analyst/i }).click();
+    await expect(tracker).toContainText("sam@example.com");
+    await expect(tracker).toContainText("2025-01-15");
+    await expect(tracker).toContainText("Ask about the interview format.");
+    await button("Edit details").click();
+    await expect(tracker.getByLabel("Follow-up time")).toHaveValue(
+      "2025-01-16T09:30",
+    );
+    await tracker.getByLabel("Follow-up time").fill("");
+    await button("Save details").click();
+    await expect(tracker).toContainText("None scheduled");
+    await expect(tracker).not.toContainText("Follow-ups due");
     await button("Mark Interview").click();
     const history = tracker.getByRole("list", { name: "Status history" });
     await expect(history.locator("strong")).toHaveText([

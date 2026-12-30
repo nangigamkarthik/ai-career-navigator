@@ -1,6 +1,6 @@
 # Project status
 
-**2026-12-30 · Phase 6.1 · Application tracker**
+**2026-12-30 · Phase 6.2 · Application details and follow-ups**
 
 | Area | State |
 | --- | --- |
@@ -17,12 +17,13 @@
 | Learning plans | [Private practice tasks](learning/05-roadmaps.md) with estimated time, project guides, saved progress and conflict detection. Account JSON v1 does not export plans |
 | Assistant | [Five question templates](learning/05-assistant.md), numbered evidence and abstention. Local and single-turn |
 | Applications | [Manual tracking](learning/06-tracker.md) with history, board, table, sorting and filters. Account JSON v1 excludes tracker records |
-| Pending | Contacts, notes, follow-ups, optional version links, live Ollama tailoring evaluation, free-form generation, stored conversations and remaining Phases 6–9 work |
+| Follow-ups | [Private contact, notes, application date and one reminder per application](learning/06-details.md). In-app only |
+| Pending | Optional version links, live Ollama tailoring evaluation, free-form generation, stored conversations and remaining Phases 6–9 work |
 | Important decisions | Local modular monolith, PostgreSQL, evidence-backed immutable versions, deterministic estimates, optional local inference, no external processing by default |
 | Known issues | Windows application control blocked the Python virtual environment launcher. Use the Linux test target. npm's primary registry reported a certificate timing error. TLS verification remained enabled using the public Yarn mirror |
 | Technical debt | React lint plugin limits ESLint compatibility to the deprecated 9.x series. Revisit on upgrade. Evaluate resource limits under load. Install no model until license and resource needs are checked |
 | Limits | Loopback only. English heading rules, no OCR or automatic confirmation. Account JSON v1 excludes profiles and resumes. GitHub Actions runs on pushes. No external app deployment |
-| Next task | [W60b](TASKS.md) · Suggested Phase 6.2 application details and follow-ups |
+| Next task | [W60c](TASKS.md) · Suggested Phase 6.3 linking approved resume versions to applications |
 
 ## Phase 5 evidence
 

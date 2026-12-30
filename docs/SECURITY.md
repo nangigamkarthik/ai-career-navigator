@@ -1,5 +1,7 @@
 # Threat model and release checklist
 
+Recruiter contact and notes follow the application's owner policies. They are excluded from search, model input and account JSON v1. No notification or contact is sent. Deleting the application removes its details.
+
 Tracking uses the authenticated owner and forced row-level security on applications and events. A foreign application returns 404. Only a current revision can change or remove tracking. Job deletion removes associated tracking. The UI asks for confirmation. No external requests or employer messages are triggered by status changes.
 
 The assistant accepts only a question. It derives scope from the session, reads the authorized corpus on each request and treats source content as display text. No conversation is stored. The UI clears prior answers on edit. Ask again to reflect changes in another tab.

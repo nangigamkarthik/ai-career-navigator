@@ -54,9 +54,11 @@ async def application(token: Bearer, svc: Service, id: UUID) -> tracker.Applicat
 
 @router.patch("/applications/{id}")
 async def change_status(
-    token: Bearer, svc: Service, id: UUID, data: tracker.Transition
+    token: Bearer, svc: Service, id: UUID, data: tracker.Transition | tracker.Details
 ) -> tracker.Application:
     async with svc.scoped(token) as store:
+        if isinstance(data, tracker.Details):
+            return await tracker.edit(store, id, data)
         return await tracker.advance(store, id, data)
 
 

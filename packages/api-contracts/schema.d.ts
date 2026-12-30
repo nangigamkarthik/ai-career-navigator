@@ -735,8 +735,12 @@ export interface components {
         Application: {
             /** Allowed */
             allowed: ("saved" | "applied" | "interview" | "offer" | "rejected" | "withdrawn")[];
+            /** Applied On */
+            applied_on: string | null;
             /** Company */
             company: string | null;
+            /** Follow Up At */
+            follow_up_at: string | null;
             /** History */
             history: components["schemas"]["Event"][];
             /**
@@ -749,8 +753,12 @@ export interface components {
              * Format: uuid
              */
             job_id: string;
+            /** Notes */
+            notes: string | null;
             /** Number */
             number: number;
+            /** Recruiter */
+            recruiter: string | null;
             /** Revision */
             revision: number;
             /**
@@ -1002,6 +1010,19 @@ export interface components {
              * Format: password
              */
             password: string;
+        };
+        /** Details */
+        Details: {
+            /** Applied On */
+            applied_on: string | null;
+            /** Follow Up At */
+            follow_up_at: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Recruiter */
+            recruiter: string | null;
+            /** Revision */
+            revision: number;
         };
         /** Document */
         Document: {
@@ -2484,7 +2505,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Transition"];
+                "application/json": components["schemas"]["Transition"] | components["schemas"]["Details"];
             };
         };
         responses: {

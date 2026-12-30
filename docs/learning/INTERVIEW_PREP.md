@@ -1,5 +1,19 @@
 # Interview prep · Explain decisions with evidence
 
+## Phase 6.2 · Dates, reminders and partial updates
+
+[Worked example](06-details.md) · [Validation tests](../../apps/backend/tests/test_details.py)
+
+**Why two date types?** Application day is a calendar label. A follow-up is a moment that must compare correctly across time zones. Store the day as DATE and the reminder as TIMESTAMPTZ. Display the instant in the viewer's local zone.
+
+**How do you distinguish clearing a value from leaving it alone?** A status request leaves details untouched. The details request includes all four fields and uses null for each cleared value. The API rejects an incomplete replacement.
+
+**What prevents lost updates?** Both kinds of edit send a revision. The database checks it in the update statement. A stale request gets 409 and the user can review the latest saved data.
+
+**Would reminders work when the browser is closed?** Due timestamps persist. The tracker displays them when opened. Reliable delivery outside the app would require separate scheduling and notification design.
+
+**Debugging exercise** — If a note edit adds an Applied event, inspect the route dispatch. The details branch must advance the revision without invoking the status event writer.
+
 ## Phase 6.1 · Tracking applications
 
 [Work through one example](06-tracker.md) and inspect the [36 transition cases](../../apps/backend/tests/test_tracker.py).

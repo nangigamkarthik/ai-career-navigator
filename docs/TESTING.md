@@ -1,5 +1,9 @@
 # Testing and evidence
 
+## Phase 6.2 · Application details
+
+Use the Phase 5.5 contract commands and Phase 5.4 Docker, Ruff, frontend and Chrome commands below. Local unit checks passed for 250 Python tests and 36 frontend tests. Ruff checked 97 files. [Validation cases](../apps/backend/tests/test_details.py) cover leap days, limits and timestamps. [Integration tests](../tests/integration/session_scenario.py) exercise offsets, access, stale revisions and clearing. [Browser checks](../apps/frontend/tests/browser/profile.e2e.mjs) save a past reminder, reload, verify local time and clear it. [Manual demo](learning/06-details.md).
+
 ## Phase 6.1 · Application tracker
 
 Local checks passed for 239 Python tests, 36 frontend tests and Ruff across 95 files. [Unit tests](../apps/backend/tests/test_tracker.py) exercise every status pair. The [API scenario](../tests/integration/session_scenario.py) checks draft rejection, private access, duplicate creation, racing writes, history and conditional deletion. [Browser checks](../apps/frontend/tests/browser/profile.e2e.mjs) cover board and table parity, reload, interview progression, cancel and removal. See [manual demo](learning/06-tracker.md).

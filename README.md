@@ -1,5 +1,7 @@
 # AI Career Navigator & Resume Tailor
 
+**Phase 6.2 · Follow-ups** — Open a tracked application and select **Edit details** to save a contact, notes, application date and one reminder. [Try the walkthrough](docs/learning/06-details.md).
+
 **Phase 6.1 · Application tracker** — In **Account settings → Job matching**, confirm a posting, open **Application tracker** and select **Track job**. Use the board or table to record progress manually. [Try the walkthrough](docs/learning/06-tracker.md).
 
 **Phase 5.5 · Career assistant** — Open **Account settings → Job matching → Career assistant**. Check a confirmed skill or find mentions in reviewed records with numbered excerpts. [Try the example](docs/learning/05-assistant.md).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 · Phase 6.2
+
+- Added private application details and a local follow-up reminder with due count, sorting and clearing. [Learning notes](learning/06-details.md).
+
 ## 2026-12-30 · Phase 6.1
 
 - Added private tracking of confirmed jobs with six statuses, dated event history, duplicate protection, conflict checks and searchable board and table views. See the [lesson](learning/06-tracker.md).

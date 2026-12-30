@@ -421,7 +421,32 @@ def profiles(first, second):
     assert check("applications", 200) == [applied]
     check(app_path, 409, verb="DELETE", revision=1)
     check(app_path, 422, verb="DELETE")
-    check(app_path, 204, verb="DELETE", revision=2)
+    details = {
+        "revision": 2,
+        "recruiter": "Sam · sam@example.com",
+        "notes": "Synthetic follow-up",
+        "applied_on": "2026-02-03",
+        "follow_up_at": "2026-02-10T09:30:00+05:30",
+    }
+    check(app_path, 404, details, user=second, verb="PATCH")
+    check(app_path, 422, {**details, "notes": "x" * 4001}, verb="PATCH")
+    saved_details = check(app_path, 200, details, verb="PATCH")
+    assert saved_details["revision"] == 3 and saved_details["history"] == applied["history"]
+    assert saved_details["follow_up_at"].startswith("2026-02-10T04:00")
+    assert (
+        saved_details["applied_on"] == "2026-02-03" and saved_details["notes"] == details["notes"]
+    )
+    assert check("applications", 200, user=second) == []
+    assert check(app_path, 200) == saved_details
+    check(app_path, 409, details, verb="PATCH")
+    check(app_path, 409, {"revision": 2, "status": "offer"}, verb="PATCH")
+    moved = check(app_path, 200, {"revision": 3, "status": "interview"}, verb="PATCH")
+    assert moved["recruiter"] == details["recruiter"] and len(moved["history"]) == 3
+    empty = {k: None for k in details if k != "revision"}
+    cleared = check(app_path, 200, {**empty, "revision": 4}, verb="PATCH")
+    assert all(cleared[k] is None for k in empty)
+    print("PASS private tracker details, offset, stale edits and clearing")
+    check(app_path, 204, verb="DELETE", revision=5)
     check(app_path, 404)
     assert check("applications", 200) == []
     assert check("jobs/" + job_id, 200)["confirmed"]

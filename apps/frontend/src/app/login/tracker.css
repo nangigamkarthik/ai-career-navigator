@@ -1,3 +1,40 @@
+.application-details {
+  margin: 18px 0;
+  padding: 14px;
+  background: var(--surface);
+  border-radius: 12px;
+}
+.application-details h4 {
+  margin-top: 0;
+}
+.application-details dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  font-size: 0.92rem;
+}
+.application-details dt {
+  font-weight: 650;
+}
+.application-details dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.application-details textarea {
+  display: block;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  width: 100%;
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: 10px;
+  resize: vertical;
+}
+.tracker .track-follow {
+  color: var(--accent);
+  font-weight: 650;
+}
 .tracker {
   overflow-wrap: anywhere;
 }

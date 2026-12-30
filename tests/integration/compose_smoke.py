@@ -201,7 +201,7 @@ def run():
     assert sql("SELECT version_num FROM alembic_version") == "0001_baseline"
     compose("up", "-d", "--build", "--wait", "--wait-timeout", "90", "api", "worker")
     compose("run", "--rm", "--no-deps", "migrate")
-    assert sql("SELECT version_num FROM alembic_version") == "0014_tracker"
+    assert sql("SELECT version_num FROM alembic_version") == "0015_details"
     compose(
         "exec",
         "-T",
@@ -223,12 +223,12 @@ assert os.listdir('/run/intake')==['parser.sock']
     # Simulate an older release in the isolated fixture. No application schema is modified.
     sql("UPDATE alembic_version SET version_num = 'older_fixture'")
     probe("ready", 503, "schemaBehind")
-    sql("UPDATE alembic_version SET version_num = '0014_tracker'")
+    sql("UPDATE alembic_version SET version_num = '0015_details'")
     compose("stop", "db")
     probe("live", 200, "live")
     probe("ready", 503, "databaseDown")
     compose("up", "-d", "--wait", "--wait-timeout", "60", "db")
-    assert sql("SELECT version_num FROM alembic_version") == "0014_tracker"
+    assert sql("SELECT version_num FROM alembic_version") == "0015_details"
     assert sql("SELECT count(*) FROM users") == "1"
     probe("ready", 200, "ready")
     session_replay()
