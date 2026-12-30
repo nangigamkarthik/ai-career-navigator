@@ -1,5 +1,7 @@
 # PostgreSQL data design
 
+[Migration 0017](../apps/backend/migrations/versions/0017_rounds.py) adds interview_rounds with a composite owner and application foreign key, cascade removal, start timestamp, mode, state, title and optional notes. An index orders each application's rounds. Practice sessions remain planned.
+
 [Migration 0016](../apps/backend/migrations/versions/0016_resume_link.py) adds nullable job_applications.version_id with a partial index. The foreign key to resume_versions includes owner_id. Source deletion clears version_id alone and advances the revision through a trigger. The required job relationship retains its cascade.
 
 Migration 0015 adds nullable recruiter (240), notes (4000), applied_on (date) and follow_up_at (timestamptz) to job_applications. Detail updates advance the shared revision. Status event revisions can therefore have gaps.

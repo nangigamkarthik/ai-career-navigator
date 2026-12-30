@@ -1,3 +1,41 @@
+.round-agenda {
+  margin: 18px 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--tint);
+}
+.tracker .round-agenda button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  white-space: normal;
+  width: 100%;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.round-agenda time,
+.round-entry time {
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+.round-entry {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+}
+.round-entry p {
+  white-space: pre-wrap;
+}
+.round-entry .career-heading {
+  margin-bottom: 6px;
+}
+.round-entry .career-heading span {
+  font-size: 0.85rem;
+  background: var(--tint);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
 .application-details {
   margin: 18px 0;
   padding: 14px;

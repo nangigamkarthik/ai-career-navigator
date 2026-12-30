@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from app.matching.schemas import missing, stale
 from app.matching.service import latest
 from app.profile.schemas import Input
+from app.rounds import InterviewRound
 
 Status = Literal["saved", "applied", "interview", "offer", "rejected", "withdrawn"]
 NEXT: dict[Status, list[Status]] = {
@@ -74,6 +75,7 @@ class ApprovedChoice(BaseModel):
 
 
 class Application(BaseModel):
+    rounds: list[InterviewRound]
     resume_version: ApprovedChoice | None
     recruiter: str | None
     notes: str | None
@@ -96,21 +98,29 @@ def validate_change(current, change):
 
 
 async def listing(store, id=None):
-    sql = """SELECT a.id,a.job_id,j.title,j.company,j.number,a.revision,e.revision AS step,e.status,e.occurred_at,
+    # Aggregate child collections separately to avoid multiplying events by rounds.
+    sql = """SELECT a.id,a.job_id,j.title,j.company,j.number,a.revision,
+      (SELECT jsonb_agg(jsonb_build_object('revision',e.revision,'status',e.status,
+          'occurred_at',e.occurred_at) ORDER BY e.revision DESC)
+       FROM public.application_events e WHERE e.owner_id=:owner AND e.application_id=a.id) AS history,
       a.recruiter,a.notes,a.applied_on,a.follow_up_at,
-      v.id AS version_id,v.number AS version_number,v.match_id,v.created_at AS approved_at
+      v.id AS version_id,v.number AS version_number,v.match_id,v.created_at AS approved_at,
+      (SELECT jsonb_agg(jsonb_build_object('id',r.id,'title',r.title,'mode',r.mode,
+         'starts_at',r.starts_at,'state',r.state,'notes',r.notes) ORDER BY r.starts_at,r.id)
+       FROM public.interview_rounds r WHERE r.owner_id=:owner AND r.application_id=a.id) AS rounds
       FROM public.job_applications a
       LEFT JOIN public.resume_versions v ON (v.owner_id,v.id)=(a.owner_id,a.version_id)
       JOIN public.job_descriptions j ON (j.owner_id,j.id)=(a.owner_id,a.job_id)
-      JOIN public.application_events e ON (e.owner_id,e.application_id)=(a.owner_id,a.id)
       WHERE a.owner_id=:owner"""
     if id is not None:
         sql += " AND a.id=:id"
-    rows = (await store.query(sql + " ORDER BY a.id,e.revision DESC", id=id)).all()
-    result = {}
+    rows = (await store.query(sql + " ORDER BY a.id", id=id)).all()
+    result = []
     for row in rows:
-        if row.id not in result:
-            result[row.id] = Application(
+        status = row.history[0]["status"]
+        result.append(
+            Application(
+                rounds=row.rounds or [],
                 resume_version=ApprovedChoice(
                     id=row.version_id,
                     number=row.version_number,
@@ -129,14 +139,12 @@ async def listing(store, id=None):
                 company=row.company,
                 number=row.number,
                 revision=row.revision,
-                status=row.status,
-                allowed=NEXT[row.status],
-                history=[],
+                status=status,
+                allowed=NEXT[status],
+                history=row.history,
             )
-        result[row.id].history.append(
-            Event(revision=row.step, status=row.status, occurred_at=row.occurred_at)
         )
-    return sorted(result.values(), key=lambda a: a.history[0].occurred_at, reverse=True)
+    return sorted(result, key=lambda a: a.history[0].occurred_at, reverse=True)
 
 
 async def read(store, id):

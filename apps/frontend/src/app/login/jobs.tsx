@@ -705,8 +705,8 @@ export default function Jobs({
                   {removing ? (
                     <>
                       <strong>
-                        Delete this job, all revisions, comparisons and any
-                        application history?
+                        Delete this job, all revisions, comparisons, interviews
+                        and application history?
                       </strong>
                       <button onClick={() => setRemoving(false)}>Cancel</button>
                       <button

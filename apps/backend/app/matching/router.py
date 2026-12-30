@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Request, Response
 
-from app import roadmaps, tracker
+from app import roadmaps, rounds, tracker
 from app.career import PathComparison, PathOptions, PathSelection, careers
 from app.identity.router import BODY_ERRORS, ERRORS, Bearer, IdentityRoute
 from app.identity.schemas import Problem
@@ -63,9 +63,16 @@ async def change_status(
     token: Bearer,
     svc: Service,
     id: UUID,
-    data: tracker.Transition | tracker.Details | tracker.ResumeLink,
+    data: tracker.Transition
+    | tracker.Details
+    | tracker.ResumeLink
+    | rounds.SaveRound
+    | rounds.RemoveRound,
 ) -> tracker.Application:
     async with svc.scoped(token) as store:
+        if isinstance(data, (rounds.SaveRound, rounds.RemoveRound)):
+            await rounds.write(store, id, data)
+            return await tracker.read(store, id)
         if isinstance(data, tracker.ResumeLink):
             return await tracker.link(store, id, data)
         if isinstance(data, tracker.Details):

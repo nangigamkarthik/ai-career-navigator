@@ -1,5 +1,11 @@
 # Testing and evidence
 
+## Phase 6.4 · Interview scheduling
+
+Local results include 274 passing backend tests, 38 passing frontend tests and 102 Python files checked by Ruff.
+
+Use the contract commands in Phase 5.5 and the Docker, Ruff, frontend and Chrome commands in Phase 5.4 below. [Validation](../apps/backend/tests/test_rounds.py) covers offsets, invalid dates, modes and field limits. [Reminder tests](../apps/frontend/tests/interview-time.test.ts) check boundaries. The [database scenario](../tests/integration/session_scenario.py) exercises competing inserts, cross-application edits, rollback and deletion. The [browser test](../apps/frontend/tests/browser/profile.e2e.mjs) adds two rounds, reloads, edits, completes and removes. [Manual demo](learning/06-interviews.md).
+
 ## Phase 6.3 · Resume links
 
 The local backend suite passed 258 tests, the frontend suite passed 37 and Ruff checked 99 Python files. The frontend production build passed.

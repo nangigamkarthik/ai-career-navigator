@@ -1,5 +1,7 @@
 # System architecture
 
+Phase 6.4 adds [round writes](../apps/backend/app/rounds.py) inside the existing tracker transaction. The [interview panel](../apps/frontend/src/app/login/interviews.tsx) builds an agenda from the private application list. See [ADR 0020](decisions/0020-interview-rounds.md).
+
 Phase 6.3 exposes metadata for eligible approved versions through the matching service. The [picker](../apps/frontend/src/app/login/application-resume.tsx) retrieves full text only for an explicit preview. [ADR 0019](decisions/0019-application-resumes.md) describes the eligibility and deletion rules.
 
 Phase 6.2 uses the same application transaction for private details. The [editor](../apps/frontend/src/app/login/application-details.tsx) converts local input to an instant. The tracker computes due reminders while open. See [ADR 0018](decisions/0018-tracker-details.md).

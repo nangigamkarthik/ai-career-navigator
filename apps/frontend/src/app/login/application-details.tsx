@@ -4,12 +4,7 @@ import type { components } from "../../../../../packages/api-contracts/schema";
 type Item = components["schemas"]["Application"];
 type Values = components["schemas"]["Details"];
 
-function localTime(iso: string) {
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16);
-}
+import { localTime } from "./interview-time";
 
 export default function ApplicationDetails({
   item,

@@ -201,7 +201,7 @@ def run():
     assert sql("SELECT version_num FROM alembic_version") == "0001_baseline"
     compose("up", "-d", "--build", "--wait", "--wait-timeout", "90", "api", "worker")
     compose("run", "--rm", "--no-deps", "migrate")
-    assert sql("SELECT version_num FROM alembic_version") == "0016_resume_link"
+    assert sql("SELECT version_num FROM alembic_version") == "0017_rounds"
     compose(
         "exec",
         "-T",
@@ -223,12 +223,12 @@ assert os.listdir('/run/intake')==['parser.sock']
     # Simulate an older release in the isolated fixture. No application schema is modified.
     sql("UPDATE alembic_version SET version_num = 'older_fixture'")
     probe("ready", 503, "schemaBehind")
-    sql("UPDATE alembic_version SET version_num = '0016_resume_link'")
+    sql("UPDATE alembic_version SET version_num = '0017_rounds'")
     compose("stop", "db")
     probe("live", 200, "live")
     probe("ready", 503, "databaseDown")
     compose("up", "-d", "--wait", "--wait-timeout", "60", "db")
-    assert sql("SELECT version_num FROM alembic_version") == "0016_resume_link"
+    assert sql("SELECT version_num FROM alembic_version") == "0017_rounds"
     assert sql("SELECT count(*) FROM users") == "1"
     probe("ready", 200, "ready")
     session_replay()
@@ -247,6 +247,8 @@ assert os.listdir('/run/intake')==['parser.sock']
     assert sql("SELECT count(*) FROM learning_tasks") == "0"
     assert sql("SELECT count(*) FROM application_events") == "0"
     assert sql("SELECT has_table_privilege('navigator_worker','job_applications','SELECT')") == "f"
+    assert sql("SELECT has_table_privilege('navigator_worker','interview_rounds','SELECT')") == "f"
+    assert sql("SELECT count(*) FROM interview_rounds") == "0"
     assert sql("SELECT has_table_privilege('navigator_app','application_events','UPDATE')") == "f"
     assert sql("SELECT count(*) FROM learning_roadmaps") == "0"
     assert sql("SELECT has_table_privilege('navigator_worker','learning_tasks','SELECT')") == "f"
@@ -276,6 +278,7 @@ assert os.listdir('/run/intake')==['parser.sock']
         assert sql("SELECT count(*) FROM profile_snapshots") == "2"
         assert sql("SELECT count(*) FROM learning_roadmaps") == "2"
         assert sql("SELECT count(*) FROM job_applications") == "0"
+        assert sql("SELECT count(*) FROM interview_rounds") == "0"
         assert sql("SELECT count(*) FROM application_events") == "0"
         assert sql("SELECT count(*) FROM learning_tasks WHERE completed_at IS NOT NULL") == "2"
         assert (

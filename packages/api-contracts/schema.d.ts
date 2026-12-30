@@ -779,6 +779,8 @@ export interface components {
             resume_version: components["schemas"]["ApprovedChoice"] | null;
             /** Revision */
             revision: number;
+            /** Rounds */
+            rounds: components["schemas"]["InterviewRound"][];
             /**
              * Status
              * @enum {string}
@@ -1288,6 +1290,33 @@ export interface components {
             /** Expires In */
             expires_in: number;
         };
+        /** InterviewRound */
+        InterviewRound: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "video" | "phone" | "in_person";
+            /** Notes */
+            notes: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "scheduled" | "completed" | "cancelled";
+            /** Title */
+            title: string;
+        };
         /** Job */
         Job: {
             /** Company */
@@ -1699,6 +1728,16 @@ export interface components {
              */
             password: string;
         };
+        /** RemoveRound */
+        RemoveRound: {
+            /**
+             * Remove Round Id
+             * Format: uuid
+             */
+            remove_round_id: string;
+            /** Revision */
+            revision: number;
+        };
         /** RequestDraft */
         RequestDraft: {
             /**
@@ -1804,6 +1843,32 @@ export interface components {
             roles: string[];
             /** Summary */
             summary: string;
+        };
+        /** SaveRound */
+        SaveRound: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "video" | "phone" | "in_person";
+            /** Notes */
+            notes: string | null;
+            /** Revision */
+            revision: number;
+            /** Round Id */
+            round_id: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "scheduled" | "completed" | "cancelled";
+            /** Title */
+            title: string;
         };
         /** SavedPreferences */
         SavedPreferences: {
@@ -2550,7 +2615,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Transition"] | components["schemas"]["Details"] | components["schemas"]["ResumeLink"];
+                "application/json": components["schemas"]["Transition"] | components["schemas"]["Details"] | components["schemas"]["ResumeLink"] | components["schemas"]["SaveRound"] | components["schemas"]["RemoveRound"];
             };
         };
         responses: {

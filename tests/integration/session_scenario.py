@@ -466,6 +466,7 @@ def profiles(first, second):
     unrelated = "applications/" + another["id"]
     assert check(unrelated + "/versions", 200) == []
     check(unrelated, 404, {**attach, "revision": 1}, verb="PATCH")
+    check_rounds(check, unrelated, app_path, second, first)
     check("jobs/" + reviewed["id"], 204, verb="DELETE", revision=2)
     check(unrelated, 404)
     linked = check(app_path, 200, attach, verb="PATCH")
@@ -603,6 +604,51 @@ def profiles(first, second):
     assert profile["latest_snapshot"] is None and len(profile["facts"]) == 5
     assert check("profile", 200, user=second)["revision"] == 0
     print("PASS all career collections, two owners, competing saves, review and source deletion")
+
+
+def check_rounds(check, route, other, second, first):
+    data = {
+        "revision": 1,
+        "round_id": None,
+        "title": "Technical",
+        "starts_at": "2032-02-03T09:30:00+05:30",
+        "mode": "video",
+        "state": "scheduled",
+        "notes": "Practice joins",
+    }
+    check(route, 401, data, user={}, verb="PATCH")
+    check(route, 404, data, user=second, verb="PATCH")
+    check(route, 422, {**data, "starts_at": "2032-02-03T09:30"}, verb="PATCH")
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: call(route, data, first, verb="PATCH")[0], range(2)))
+    assert sorted(results) == [200, 409], results
+    (entry,) = check(route, 200)["rounds"]
+    assert entry["starts_at"].startswith("2032-02-03T04:00")
+    change = {**data, "round_id": entry["id"], "revision": 2}
+    check(other, 404, {**change, "revision": 5}, verb="PATCH")
+    check(other, 404, {"revision": 5, "remove_round_id": entry["id"]}, verb="PATCH")
+    assert check(other, 200)["revision"] == 5
+    extra = check(
+        route,
+        200,
+        {
+            **data,
+            "revision": 2,
+            "mode": "phone",
+            "title": "Intro",
+            "starts_at": "2032-01-02T12:00Z",
+        },
+        verb="PATCH",
+    )
+    assert [r["title"] for r in extra["rounds"]] == ["Intro", "Technical"]
+    assert len(extra["history"]) == 1 and extra["status"] == "saved"
+    check(route, 409, change, verb="PATCH")
+    done = check(route, 200, {**change, "revision": 3, "state": "cancelled"}, verb="PATCH")
+    assert done["rounds"][1]["state"] == "cancelled"
+    removed = check(route, 200, {"revision": 4, "remove_round_id": entry["id"]}, verb="PATCH")
+    assert removed["rounds"] == extra["rounds"][:1]
+    assert not check("applications", 200, user=second)
+    print("PASS interview rounds, ordering, isolation, conflict, rollback and removal")
 
 
 def preferences(bearer, password):

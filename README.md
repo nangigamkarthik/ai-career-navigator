@@ -1,5 +1,7 @@
 # AI Career Navigator & Resume Tailor
 
+**Phase 6.4 · Interview scheduling** — Choose **Job matching → Application tracker**, select a tracked job and click **Add round**. Schedule multiple rounds, save preparation notes and review upcoming interviews. [Try the walkthrough](docs/learning/06-interviews.md).
+
 **Phase 6.3 · Resume links** — Select an application under **Job matching → Application tracker**, then **Link resume** to choose and preview an approved version for the same posting revision. [Follow the example](docs/learning/06-resume-links.md).
 
 **Phase 6.2 · Follow-ups** — Open a tracked application and select **Edit details** to save a contact, notes, application date and one reminder. [Try the walkthrough](docs/learning/06-details.md).

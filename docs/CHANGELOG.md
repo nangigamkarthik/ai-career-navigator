@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 · Phase 6.4
+
+- Added scheduled interview rounds, local reminders, preparation notes and completed or cancelled history to tracked applications. [Learning exercise](learning/06-interviews.md).
+
 ## 2026-12-30 · Phase 6.3
 
 - Added preview, linking, replacement and unlinking of approved resume versions in the application tracker. Removed source versions release their links without deleting tracked applications. See the [lesson](learning/06-resume-links.md).

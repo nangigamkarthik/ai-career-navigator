@@ -8,6 +8,7 @@ import type {
 import "./tracker.css";
 import ApplicationDetails from "./application-details";
 import ApplicationResume from "./application-resume";
+import Interviews, { Agenda } from "./interviews";
 
 type Schema = components["schemas"];
 type Item = Schema["Application"];
@@ -155,7 +156,11 @@ export default function Tracker({
   }
   async function saveDetails(
     a: Item,
-    values: Schema["Details"] | Schema["ResumeLink"],
+    values:
+      | Schema["Details"]
+      | Schema["ResumeLink"]
+      | Schema["SaveRound"]
+      | Schema["RemoveRound"],
   ) {
     const updated = read(
       await api.PATCH(detail, {
@@ -166,11 +171,15 @@ export default function Tracker({
     );
     setItems((old) => old.map((x) => (x.id === updated.id ? updated : x)));
     setNotice(
-      "version_id" in values
-        ? updated.resume_version
-          ? "Resume linked."
-          : "Resume unlinked."
-        : "Application details saved.",
+      "remove_round_id" in values
+        ? "Interview round removed."
+        : "round_id" in values
+          ? "Interview round saved."
+          : "version_id" in values
+            ? updated.resume_version
+              ? "Resume linked."
+              : "Resume unlinked."
+            : "Application details saved.",
     );
   }
   async function remove(a: Item) {
@@ -260,6 +269,17 @@ export default function Tracker({
           <p>Choose New job and confirm its requirements to start tracking.</p>
         )}
         <p role="status">{busy ? "Checking applications…" : notice}</p>
+        <Agenda
+          items={items}
+          now={now}
+          open={(id) => {
+            resetFilters();
+            choose(id);
+            requestAnimationFrame(() =>
+              document.getElementById("rounds")?.focus(),
+            );
+          }}
+        />
         {due > 0 && (
           <button
             type="button"
@@ -392,6 +412,12 @@ export default function Tracker({
                 ) : (
                   <p>This application is closed.</p>
                 )}
+                <Interviews
+                  key={current.id}
+                  item={current}
+                  now={now}
+                  save={(values) => run(() => saveDetails(current, values))}
+                />
                 <ApplicationResume
                   key={current.id + "/" + current.revision}
                   linked={current.resume_version}
@@ -450,8 +476,8 @@ export default function Tracker({
                 {confirm ? (
                   <>
                     <p>
-                      Delete this tracking record and its entire history? The
-                      job will remain.
+                      Delete this tracking record, interviews, notes and
+                      history? The job will remain.
                     </p>
                     <div className="career-actions">
                       <button onClick={() => setConfirm(false)}>Cancel</button>

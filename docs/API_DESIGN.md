@@ -1,5 +1,7 @@
 # REST contracts · v1
 
+Phase 6.4 adds ordered `rounds` to application responses. Authenticated `PATCH /applications/{id}` accepts `revision` plus `round_id` (null creates, UUID edits), `title`, `mode` (video, phone, in_person), `starts_at` (ISO timestamp with offset), nullable `notes` and `state` (scheduled, completed, cancelled). To delete a round send `revision` and `remove_round_id`. All return the updated application. Stale edits return 409, invalid input 422 and inaccessible records 404. Interview practice sessions remain separate.
+
 Phase 6.3 adds `GET /applications/{id}/versions` for approved version summaries scoped to the tracked posting revision. `PATCH /applications/{id}` accepts a third body shape with `revision` and required nullable `version_id`. Null detaches. Responses include nullable `resume_version` with ID, comparison ID, version number and creation timestamp. Invalid or foreign associations return 404, stale writes 409. Fetch preview text through the existing private version endpoint.
 
 Phase 6.2 extends `PATCH /applications/{id}`. Send either the existing status change or a details replacement containing `revision` and all four nullable fields `recruiter` (240 characters), `notes` (4000), `applied_on` (ISO date) and `follow_up_at` (ISO timestamp with offset). Null clears a field. Detail edits advance the revision without appending a status event. Responses include these fields. Stale edits return 409.

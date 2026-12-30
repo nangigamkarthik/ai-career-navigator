@@ -1,5 +1,19 @@
 # Interview prep · Explain decisions with evidence
 
+## Phase 6.4 · One-to-many relationships and scheduling
+
+[Trace two rounds](06-interviews.md) and inspect the [query](../../apps/backend/app/tracker.py).
+
+**Why use a separate rounds table?** Every round has its own time, mode, notes and state. A child table lets applications have different numbers of rounds without adding columns or rewriting a list.
+
+**What causes duplicate rows in a join?** Joining three status events and two rounds through the same parent produces six combinations. Aggregate the events and rounds separately, each in its own order.
+
+**What protects against a stale save?** The conditional application update only succeeds at the expected revision. It and the child write share one transaction. A mismatched child ID produces a rollback, keeping the original revision valid.
+
+**How do you handle reminders across time zones?** Send an offset-aware instant, store it in PostgreSQL and convert to the device time zone for display. Compare instants for countdowns. A browser timer works for an open tracker. Alerts while offline would need a separate delivery mechanism.
+
+**Debugging exercise** — An interview time passed but the round remains scheduled. This is intentional. A clock cannot establish attendance. The person records Completed, Cancelled or a new time.
+
 ## Phase 6.3 · Referencing approved resume versions
 
 [Trace a saved link](06-resume-links.md) and read the [migration](../../apps/backend/migrations/versions/0016_resume_link.py).

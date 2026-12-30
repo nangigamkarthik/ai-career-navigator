@@ -188,6 +188,13 @@
             "title": "Revision",
             "type": "integer"
           },
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewRound"
+            },
+            "title": "Rounds",
+            "type": "array"
+          },
           "status": {
             "enum": [
               "saved",
@@ -206,6 +213,7 @@
           }
         },
         "required": [
+          "rounds",
           "resume_version",
           "recruiter",
           "notes",
@@ -1495,6 +1503,68 @@
         "title": "Grant",
         "type": "object"
       },
+      "InterviewRound": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "video",
+              "phone",
+              "in_person"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "scheduled",
+              "completed",
+              "cancelled"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "mode",
+          "starts_at",
+          "state",
+          "notes",
+          "id"
+        ],
+        "title": "InterviewRound",
+        "type": "object"
+      },
       "Job": {
         "properties": {
           "company": {
@@ -2500,6 +2570,28 @@
         "title": "Registration",
         "type": "object"
       },
+      "RemoveRound": {
+        "additionalProperties": false,
+        "properties": {
+          "remove_round_id": {
+            "format": "uuid",
+            "title": "Remove Round Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "remove_round_id"
+        ],
+        "title": "RemoveRound",
+        "type": "object"
+      },
       "RequestDraft": {
         "additionalProperties": false,
         "properties": {
@@ -2807,6 +2899,82 @@
           "revision"
         ],
         "title": "SaveProfile",
+        "type": "object"
+      },
+      "SaveRound": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "video",
+              "phone",
+              "in_person"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "revision": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "round_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Id"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "scheduled",
+              "completed",
+              "cancelled"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "mode",
+          "starts_at",
+          "state",
+          "notes",
+          "revision",
+          "round_id"
+        ],
+        "title": "SaveRound",
         "type": "object"
       },
       "SavedPreferences": {
@@ -4028,6 +4196,12 @@
                   },
                   {
                     "$ref": "#/components/schemas/ResumeLink"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SaveRound"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RemoveRound"
                   }
                 ],
                 "title": "Data"

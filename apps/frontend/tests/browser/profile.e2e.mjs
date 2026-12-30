@@ -8,7 +8,7 @@ test("save, review and revisit career facts without promoting planned work", asy
     process.env.DISPOSABLE_REGISTRATION !== "1",
     "Disposable accounts only",
   );
-  test.setTimeout(120000);
+  test.setTimeout(150000);
   const button = (name) => page.getByRole("button", { name, exact: true });
   const section = (name) =>
     page
@@ -355,6 +355,49 @@ test("save, review and revisit career facts without promoting planned work", asy
       "Saved",
     ]);
     await expect(button("Mark Applied")).toHaveCount(0);
+    const rounds = page.getByRole("region", { name: "Interview rounds" });
+    const agenda = page.getByRole("region", { name: "Upcoming interviews" });
+    await button("Add round").click();
+    await rounds.getByLabel("Round name").fill("Technical screen");
+    await rounds.getByLabel("Interview time").fill("2090-03-12T10:30");
+    await rounds.getByLabel("Preparation notes").fill("Review SQL joins");
+    await button("Save round").click();
+    await expect(agenda).toContainText("Technical screen");
+    await button("Add round").click();
+    await rounds.getByLabel("Round name").fill("Phone screen");
+    await rounds.getByLabel("Interview mode").selectOption("phone");
+    await rounds.getByLabel("Interview time").fill("2090-03-10T10:30");
+    await button("Save round").click();
+    await expect(agenda.getByRole("button")).toHaveCount(2);
+    await page.reload();
+    await button("Job matching").click();
+    await button("Application tracker").click();
+    await expect(agenda.getByRole("button").first()).toContainText(
+      "Phone screen",
+    );
+    await agenda.getByRole("button").first().click();
+    await expect(rounds).toContainText("Review SQL joins");
+    await button("Edit Technical screen").click();
+    await expect(rounds.getByLabel("Interview time")).toHaveValue(
+      "2090-03-12T10:30",
+    );
+    await rounds.getByLabel("Interview time").fill("2090-03-13T12:00");
+    await button("Save round").click();
+    await expect(button("Edit Technical screen")).toBeVisible();
+    await button("Edit Phone screen").click();
+    await rounds.getByLabel("Round status").selectOption("completed");
+    await rounds.getByLabel("Interview time").fill("2020-03-10T10:30");
+    await button("Save round").click();
+    await expect(rounds).toContainText("Interview history");
+    await expect(agenda.getByRole("button")).toHaveCount(1);
+    await expect(history.locator("strong")).toHaveCount(3);
+    await rounds.screenshot({ path: info.outputPath("rounds.png") });
+    await button("Remove Technical screen").click();
+    await button("Keep round").click();
+    await button("Remove Technical screen").click();
+    await button("Delete round").click();
+    await expect(agenda).toHaveCount(0);
+    await expect(rounds).toContainText("Phone screen");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

@@ -1,6 +1,6 @@
 # Project status
 
-**2026-12-30 · Phase 6.3 · Approved resume links**
+**2026-12-30 · Phase 6.4 · Interview scheduling**
 
 | Area | State |
 | --- | --- |
@@ -24,7 +24,8 @@
 | Known issues | Windows application control blocked the Python virtual environment launcher. Use the Linux test target. npm's primary registry reported a certificate timing error. TLS verification remained enabled using the public Yarn mirror |
 | Technical debt | React lint plugin limits ESLint compatibility to the deprecated 9.x series. Revisit on upgrade. Evaluate resource limits under load. Install no model until license and resource needs are checked |
 | Limits | Loopback only. English heading rules, no OCR or automatic confirmation. Account JSON v1 excludes profiles and resumes. GitHub Actions runs on pushes. No external app deployment |
-| Next task | [W60d](TASKS.md) · Suggested Phase 6.4 interview scheduling |
+| Scheduling | [Private rounds](learning/06-interviews.md) with local-time agenda, preparation notes and history. In-app reminders only |
+| Next task | [W60e](TASKS.md) · Suggested Phase 6.5 job-specific interview practice |
 
 ## Phase 5 evidence
 

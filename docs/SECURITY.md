@@ -1,5 +1,7 @@
 # Threat model and release checklist
 
+Interview round writes scope both the application and the round by authenticated owner. Forced row policies require an active session. Removing a tracked application removes its rounds. Preparation notes are excluded from retrieval, generated documents and account JSON v1. The agenda sends no messages.
+
 Application resume choices and writes check the current owner and pinned job ID. The preview endpoint checks the session again. Foreign applications and ineligible versions return 404. The tracker stores a reference only. Linking never submits a resume.
 
 Recruiter contact and notes follow the application's owner policies. They are excluded from search, model input and account JSON v1. No notification or contact is sent. Deleting the application removes its details.
