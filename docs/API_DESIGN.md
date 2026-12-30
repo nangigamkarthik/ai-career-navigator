@@ -1,5 +1,7 @@
 # REST contracts · v1
 
+Phase 6.5 implements the interview routes below synchronously. Start with `category` set to mixed, technical, behavioral, hr or project and `difficulty` set to easy, medium or hard. A new attempt requires the latest confirmed job version. Summaries exclude the question array and plan. Detail includes source, focus, prompts, stored answers and cue feedback. Progress is `revision - 1`. Only the next question accepts new text. Retries compare trimmed text. Missing records return 404, conflicts 409 and invalid bodies 422.
+
 Phase 6.4 adds ordered `rounds` to application responses. Authenticated `PATCH /applications/{id}` accepts `revision` plus `round_id` (null creates, UUID edits), `title`, `mode` (video, phone, in_person), `starts_at` (ISO timestamp with offset), nullable `notes` and `state` (scheduled, completed, cancelled). To delete a round send `revision` and `remove_round_id`. All return the updated application. Stale edits return 409, invalid input 422 and inaccessible records 404. Interview practice sessions remain separate.
 
 Phase 6.3 adds `GET /applications/{id}/versions` for approved version summaries scoped to the tracked posting revision. `PATCH /applications/{id}` accepts a third body shape with `revision` and required nullable `version_id`. Null detaches. Responses include nullable `resume_version` with ID, comparison ID, version number and creation timestamp. Invalid or foreign associations return 404, stale writes 409. Fetch preview text through the existing private version endpoint.
@@ -163,9 +165,9 @@ The job status and download endpoints in the next table are introduced in Phase 
 | PATCH `/roadmaps/{id}/tasks/{task_id}` | `{completed:bool,revision:int}` | Updated Roadmap or 409 on revision conflict. A missing or foreign task returns 404 |
 | GET or POST `/conversations` | POST `{title}` | Page or 201 Conversation |
 | GET or POST `/conversations/{id}/messages` | POST `{body,source_ids:[id]}` up to 4,000 characters | Page of `Message{role,body,citations:[{document_id:id,span:[int,int]}]}` or 202 JobRef |
-| POST `/interviews` | `{job_id:id,difficulty,category}` | 202 JobRef resolving to Session |
-| GET `/interviews/{id}` | — | `Session{questions:[{id,category,question,feedback?}],plan:[string]}` |
-| POST `/interviews/{id}/answers` | `{question_id:id,answer}` | 202 JobRef for rubric feedback |
+| GET or POST `/interviews` | POST `{job_id:id,difficulty,category}` | Owner history or 201 practice session for a confirmed current job |
+| GET or DELETE `/interviews/{id}` | DELETE requires a quoted revision in If-Match | Practice session with questions, feedback and plan or 204 |
+| POST `/interviews/{id}/answers` | `{question_id:id,answer}`, 1–4000 characters | 200 updated session, identical retry returns current session. Conflicting or out-of-order answers return 409 |
 | GET or POST `/applications` | GET `q?,status?,sort?` or POST Application fields | Page or 201 Application |
 | GET, PATCH or DELETE `/applications/{id}` | Partial Application with revision or deletion precondition | Application with history or 204 |
 | POST `/drafts` | `{job_id:id,snapshot_id:id,kind}` | 202 JobRef for `Draft{body,evidence:[id]}` |

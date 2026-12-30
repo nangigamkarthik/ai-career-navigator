@@ -1,5 +1,7 @@
 # AI Career Navigator & Resume Tailor
 
+**Phase 6.5 · Mock interviews** — Open **Job matching → Mock interview** with a confirmed posting. Practice technical, behavioral, HR or project questions, review the phrases matched by local checks and resume your preparation plan. [Step-by-step lab](docs/learning/06-practice.md) · [Interview notes](docs/learning/INTERVIEW_PREP.md).
+
 **Phase 6.4 · Interview scheduling** — Choose **Job matching → Application tracker**, select a tracked job and click **Add round**. Schedule multiple rounds, save preparation notes and review upcoming interviews. [Try the walkthrough](docs/learning/06-interviews.md).
 
 **Phase 6.3 · Resume links** — Select an application under **Job matching → Application tracker**, then **Link resume** to choose and preview an approved version for the same posting revision. [Follow the example](docs/learning/06-resume-links.md).

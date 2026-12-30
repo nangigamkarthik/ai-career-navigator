@@ -1,5 +1,7 @@
 # Deployment plan
 
+Phase 6.5 requires Alembic head `0018_practice`. The Compose migration service adds an empty session table and access policies. No additional service, model or credentials are required. A downgrade drops all practice answers.
+
 Phase 6.4 requires Alembic head `0017_rounds`. The existing Compose migration service adds the private table. Existing applications start with no rounds. Downgrading removes all scheduled rounds and preparation notes.
 
 Phase 6.3 requires Alembic head `0016_resume_link` on the project's PostgreSQL 18 stack. Existing applications start unlinked. Downgrading removes associations but retains the approved snapshots.

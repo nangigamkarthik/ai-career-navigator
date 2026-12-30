@@ -1,6 +1,8 @@
 # PostgreSQL data design
 
-[Migration 0017](../apps/backend/migrations/versions/0017_rounds.py) adds interview_rounds with a composite owner and application foreign key, cascade removal, start timestamp, mode, state, title and optional notes. An index orders each application's rounds. Practice sessions remain planned.
+[Migration 0018](../apps/backend/migrations/versions/0018_practice.py) adds private interview_sessions with forced row security and an owner and job foreign key. History uses an owner and creation time index. Deleting a posting removes its sessions. The ordered array holds up to four prompts, answers and feedback. The plan is derived when reading the session. See [ADR 0021](decisions/0021-practice.md).
+
+[Migration 0017](../apps/backend/migrations/versions/0017_rounds.py) adds interview_rounds with a composite owner and application foreign key, cascade removal, start timestamp, mode, state, title and optional notes. An index orders each application's rounds.
 
 [Migration 0016](../apps/backend/migrations/versions/0016_resume_link.py) adds nullable job_applications.version_id with a partial index. The foreign key to resume_versions includes owner_id. Source deletion clears version_id alone and advances the revision through a trigger. The required job relationship retains its cascade.
 
@@ -71,7 +73,6 @@ erDiagram
     RESUME_VERSIONS o|--o{ JOB_APPLICATIONS : used
     JOB_APPLICATIONS ||--o{ APPLICATION_EVENTS : records
     JOB_DESCRIPTIONS ||--o{ INTERVIEW_SESSIONS : prepares
-    INTERVIEW_SESSIONS ||--o{ INTERVIEW_QUESTIONS : includes
     USERS ||--o{ CONVERSATIONS : starts
     CONVERSATIONS ||--o{ MESSAGES : contains
     DOCUMENTS ||--o{ DOCUMENT_CHUNKS : splits
@@ -139,8 +140,7 @@ A manual resume can have no document. Save corrections as new versions. Job revi
 | job_applications | job_id ref(job_descriptions), version_id ref(resume_versions)?, applied_on date?, status enum(saved,applied,interview,offer,rejected,withdrawn), recruiter text?, notes text?, follow_up_at ts?, I(owner_id,status,applied_on), I(owner_id,follow_up_at) |
 | application_events | application_id ref(job_applications), kind text, occurred_at ts, details text?, I(application_id,occurred_at) |
 | outreach_drafts | job_id ref(job_descriptions), snapshot_id ref(profile_snapshots), kind text, body text, evidence jsonb |
-| interview_sessions | job_id ref(job_descriptions), difficulty enum(easy,medium,hard), plan jsonb, ended_at ts? |
-| interview_questions | session_id ref(interview_sessions), position int, category text, question text, answer text?, feedback jsonb?, U(session_id,position) |
+| interview_sessions | job_id ref(job_descriptions), category text, difficulty enum(easy,medium,hard), rubric text, questions jsonb, revision int, created_at ts, ended_at ts? |
 | conversations | title text, I(owner_id,updated_at) |
 | messages | conversation_id ref(conversations), position int, role enum(user,assistant), body text, U(conversation_id,position) |
 | document_chunks | document_id ref(documents), ordinal int, section text, body text, search tsvector, U(document_id,ordinal), GIN(search) |

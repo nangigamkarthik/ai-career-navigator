@@ -1,5 +1,32 @@
 # Testing and evidence
 
+## Phase 6.5 · Mock interviews
+
+Follow the [manual lab](learning/06-practice.md). The [unit suite](../apps/backend/tests/test_practice.py) exercises all 15 combinations of category and difficulty, title fallback, visible cues and invalid answers. The [database scenario](../tests/integration/session_scenario.py) races two different answers, replays the winner, checks cross-owner denial and deletes by revision. The [proxy test](../apps/frontend/tests/paths.test.ts) checks nested routes. [Playwright](../apps/frontend/tests/browser/profile.e2e.mjs) submits one answer, reloads, resumes, finishes, reviews and deletes the attempt.
+
+Run from the repository root in PowerShell with the existing pinned dependencies and prepared model. Stop on a failing command. Use the Linux test target for Python on this Windows host.
+
+```powershell
+Push-Location apps/backend
+python export_contract.py
+Pop-Location
+npm.cmd --prefix apps/frontend run contract
+.\apps\backend\.venv\Scripts\ruff.exe check apps/backend tests scripts
+.\apps\backend\.venv\Scripts\ruff.exe format --check apps/backend tests scripts
+docker build --target test -t navigator-tests -f apps/backend/Dockerfile .
+docker run --rm -v "$PWD/.tools/minilm:/models/minilm:ro" navigator-tests python -m pytest -q --tb=short
+Push-Location apps/frontend
+foreach ($check in @("check-format","lint","typecheck","test","build")) {
+    npm.cmd run $check
+    if ($LASTEXITCODE) { throw $check }
+}
+Pop-Location
+$env:BROWSER_CHANNEL="chrome"
+python tests/integration/compose_smoke.py --browser
+```
+
+The first local backend run passed all 21 practice cases and hit the six-second fallback in the existing semantic paraphrase test. The search timeout and assertions were left unchanged. The full rerun passed all 295 tests with the pinned local model. Ruff passed on 106 Python files. All 39 frontend tests, formatting, lint, type checks and the production build passed. The isolated PostgreSQL scenario passed the practice concurrency, replay, owner isolation, feedback, completion and deletion assertions.
+
 ## Phase 6.4 · Interview scheduling
 
 Local results include 274 passing backend tests, 38 passing frontend tests and 102 Python files checked by Ruff.

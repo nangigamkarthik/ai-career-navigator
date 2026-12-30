@@ -1,5 +1,7 @@
 # Threat model and release checklist
 
+Phase 6.5 stores private practice responses with the confirmed job version. Owner filters, a composite foreign key and forced row policies restrict session access. The worker has no read grant. History excludes answer bodies. Answers stay out of URLs, account JSON v1 and model calls. A submitted answer remains until its session, source job or account is deleted. The UI renders text without HTML interpretation. Avoid including personal details in practice answers.
+
 Interview round writes scope both the application and the round by authenticated owner. Forced row policies require an active session. Removing a tracked application removes its rounds. Preparation notes are excluded from retrieval, generated documents and account JSON v1. The agenda sends no messages.
 
 Application resume choices and writes check the current owner and pinned job ID. The preview endpoint checks the session again. Foreign applications and ineligible versions return 404. The tracker stores a reference only. Linking never submits a resume.

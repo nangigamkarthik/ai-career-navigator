@@ -1,5 +1,21 @@
 # Interview prep · Explain decisions with evidence
 
+## Phase 6.5 · Mock interviews and safe retries
+
+[Hands-on lab](06-practice.md) · [Domain logic](../../apps/backend/app/practice.py) · [Transaction](../../apps/backend/app/practice_store.py) · [Race test](../../tests/integration/session_scenario.py)
+
+**How is the interview personalized?** A confirmed posting supplies required topics first. Templates use the selected question type and difficulty. Each question stores its focus and whether that came from a requirement or the job title. The same inputs produce repeatable prompts with fresh IDs.
+
+**What is idempotency?** Repeating a request has the same effect as making it once. If a response is lost, submitting the same trimmed text for the same question returns the current session without another increment. Starting an interview intentionally creates a fresh attempt.
+
+**Why use both a lock and a revision?** A row lock serializes writers during a transaction. A revision lets the service detect a stale delete after the user spent minutes reviewing a page. The answer endpoint checks the expected question ID under that lock. A different answer in a competing tab receives 409.
+
+**Why store JSONB?** Questions, answers and feedback are read together, and the session has at most four questions. PostgreSQL keeps ownership and job references relational. Updating the array rewrites it. Separate rows would suit long sessions and question-level reporting.
+
+**How would you evaluate the coach?** Build a consented or synthetic set of responses labeled by reviewers, including negations, paraphrases and plausible wrong answers. Measure precision and recall for each cue separately. A phrase match alone cannot judge factual accuracy. These measurements are proposed.
+
+**Predict** — A four-question session shows revision 3. A delete arrives with revision 2. How many answers remain and what happens? Two answers remain. The server returns 409 and keeps the session. Reopen it to check what changed.
+
 ## Phase 6.4 · One-to-many relationships and scheduling
 
 [Trace two rounds](06-interviews.md) and inspect the [query](../../apps/backend/app/tracker.py).

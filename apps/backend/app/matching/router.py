@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Request, Response
 
-from app import roadmaps, rounds, tracker
+from app import practice, practice_store, roadmaps, rounds, tracker
 from app.career import PathComparison, PathOptions, PathSelection, careers
 from app.identity.router import BODY_ERRORS, ERRORS, Bearer, IdentityRoute
 from app.identity.schemas import Problem
@@ -25,6 +25,47 @@ router = APIRouter(
     route_class=IdentityRoute,
     responses={**ERRORS, **BODY_ERRORS, 404: {"model": Problem}, 409: {"model": Problem}},
 )
+
+
+@router.get("/interviews")
+async def practice_history(token: Bearer, svc: Service) -> list[practice.PracticeSummary]:
+    async with svc.scoped(token) as store:
+        return await practice_store.listing(store)
+
+
+@router.post("/interviews", status_code=201)
+async def start_practice(
+    token: Bearer, svc: Service, data: practice.StartPractice, response: Response
+) -> practice.PracticeSession:
+    async with svc.scoped(token) as store:
+        item = await practice_store.create(store, data)
+    response.headers["Location"] = f"/api/v1/interviews/{item.id}"
+    return item
+
+
+@router.get("/interviews/{id}")
+async def review_practice(token: Bearer, svc: Service, id: UUID) -> practice.PracticeSession:
+    async with svc.scoped(token) as store:
+        return await practice_store.read(store, id)
+
+
+@router.post("/interviews/{id}/answers")
+async def answer_question(
+    token: Bearer, svc: Service, id: UUID, data: practice.SubmitAnswer
+) -> practice.PracticeSession:
+    async with svc.scoped(token) as store:
+        return await practice_store.answer(store, id, data)
+
+
+@router.delete("/interviews/{id}", status_code=204)
+async def delete_practice(
+    token: Bearer,
+    svc: Service,
+    id: UUID,
+    revision: Annotated[str, Header(alias="If-Match", pattern=r'^"[1-9][0-9]{0,9}"$')],
+):
+    async with svc.scoped(token) as store:
+        await practice_store.remove(store, id, int(revision[1:-1]))
 
 
 @router.get("/applications")

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 · Phase 6.5
+
+Added [job-specific mock interviews](learning/06-practice.md), three difficulty levels, phrase-level feedback, a preparation plan, private history, resume and removal. Migration 0018 keeps submitted answers with their source job. Replaying the same answer does not advance progress twice.
+
 ## 2026-12-30 · Phase 6.4
 
 - Added scheduled interview rounds, local reminders, preparation notes and completed or cancelled history to tracked applications. [Learning exercise](learning/06-interviews.md).

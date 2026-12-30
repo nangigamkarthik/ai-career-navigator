@@ -1,5 +1,7 @@
 # Learn by building
 
+**Phase 6.5** · [Run a mock interview](06-practice.md), predict the feedback and trace a simultaneous submission. Review [idempotency, JSONB and evaluation limits](INTERVIEW_PREP.md).
+
 **Phase 6.4** · [Schedule two interviews](06-interviews.md) and trace how one application stores multiple rounds. Practice [SQL and concurrency questions](INTERVIEW_PREP.md).
 
 **Phase 6.3** · [Link a resume and trace a source deletion](06-resume-links.md). Practice explaining composite keys, optional relationships and [interview questions](INTERVIEW_PREP.md).

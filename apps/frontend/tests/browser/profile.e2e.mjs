@@ -414,6 +414,50 @@ test("save, review and revisit career facts without promoting planned work", asy
     await button("Stop tracking").click();
     await button("Delete tracking history").click();
     await expect(tracker).toContainText("No applications tracked yet.");
+    await button("Mock interview").click();
+    const practice = page.getByRole("region", { name: "Mock interview" });
+    await practice.getByLabel("Practice job").selectOption({ index: 1 });
+    await practice.getByLabel("Difficulty").selectOption("hard");
+    await button("Start practice").click();
+    await expect(practice).toContainText("0 of 4 answered");
+    await expect(button("Submit answer")).toBeDisabled();
+    await practice
+      .getByLabel("Your answer")
+      .fill("For example, I tested a query.");
+    await button("Submit answer").click();
+    await expect(practice).toContainText("2 of 4 cues found");
+    await expect(practice).toContainText("Your preparation plan");
+    await practice.screenshot({ path: info.outputPath("practice.png") });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.reload();
+    await button("Job matching").click();
+    await button("Mock interview").click();
+    await button("Resume practice").click();
+    await expect(practice).toContainText("1 of 4 answered");
+    for (let i = 2; i <= 4; i++) {
+      await practice
+        .getByLabel("Your answer")
+        .fill(
+          "In my project I tested the change because our team needed results.",
+        );
+      await button("Submit answer").click();
+      await expect(practice).toContainText(i + " of 4 answered");
+      if (i < 4) await button("Next question").click();
+    }
+    await expect(practice).toContainText("Practice complete");
+    await button("Back to practice history").click();
+    await button("Review practice").click();
+    await practice.getByText("Review saved answers").click();
+    await expect(practice.locator("blockquote")).toHaveCount(4);
+    await button("Remove practice").click();
+    await button("Keep session").click();
+    await button("Remove practice").click();
+    await button("Delete session").click();
+    await expect(practice).toContainText("No practice sessions yet.");
     await button("Account settings").click();
     await button("Resumes").click();
     await page.getByRole("button", { name: /PDF .*Ready/ }).click();

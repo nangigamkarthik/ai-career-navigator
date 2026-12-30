@@ -167,3 +167,7 @@ Implemented [resume version linking](learning/06-resume-links.md). See [verifica
 Claimed by Codex as sole integrator after W60c. Scope covers migration 0017, scheduled rounds, tracker API and client, reminders, history, tests, study notes, docs and GitHub publication.
 
 Implemented [interview scheduling](learning/06-interviews.md). See [verification](TESTING.md). Suggested W60e for Phase 6.5 covers job-specific practice questions and rubric feedback.
+
+## Phase 6.5 · W60e
+
+Implemented [mock interviews](learning/06-practice.md) after W60d. See [verification](TESTING.md). Suggested W60f for Phase 6.6 covers application writing drafts for human review, with no automatic sending.

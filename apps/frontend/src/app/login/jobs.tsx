@@ -6,6 +6,7 @@ import {
   Plus,
   Trash2,
   ClipboardCheck,
+  MessagesSquare,
   BriefcaseBusiness,
   ChartNoAxesColumn,
   Search,
@@ -20,6 +21,7 @@ import Tailoring from "./tailoring";
 import EvidenceSearch from "./evidence-search";
 import Assistant from "./assistant";
 import Tracker from "./tracker";
+import Practice from "./practice";
 
 type Types = components["schemas"];
 type Job = Types["Job"];
@@ -158,7 +160,7 @@ export default function Jobs({
 }) {
   const [space, setSpace] = useState<Types["Workspace"]>();
   const [searching, setSearching] = useState<
-    "search" | "assistant" | "tracker" | false
+    "search" | "assistant" | "tracker" | "practice" | false
   >(false);
   const [documents, setDocuments] = useState<Types["Summary"][]>([]);
   const [doc, setDoc] = useState("");
@@ -384,6 +386,18 @@ export default function Jobs({
           >
             <ClipboardCheck size={17} /> Application tracker
           </button>
+          <button
+            disabled={busy}
+            aria-current={searching === "practice" ? "page" : undefined}
+            onClick={() =>
+              leave(() => {
+                change();
+                setSearching("practice");
+              })
+            }
+          >
+            <MessagesSquare size={17} /> Mock interview
+          </button>
           {!!space?.jobs.length && <small>Saved jobs</small>}
           {space?.jobs.map((j) => (
             <button
@@ -440,7 +454,9 @@ export default function Jobs({
             </div>
           )}
           <fieldset disabled={busy}>
-            {searching === "tracker" ? (
+            {searching === "practice" ? (
+              <Practice access={access} jobs={space?.jobs ?? []} />
+            ) : searching === "tracker" ? (
               <Tracker access={access} jobs={space?.jobs ?? []} />
             ) : searching === "assistant" ? (
               <Assistant access={access} />
@@ -705,8 +721,8 @@ export default function Jobs({
                   {removing ? (
                     <>
                       <strong>
-                        Delete this job, all revisions, comparisons, interviews
-                        and application history?
+                        Delete this job, all revisions, comparisons, interviews,
+                        practice answers and application history?
                       </strong>
                       <button onClick={() => setRemoving(false)}>Cancel</button>
                       <button

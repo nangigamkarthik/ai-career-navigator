@@ -43,6 +43,7 @@ export async function proxy(
     | "assistant"
     | "career-recommendations"
     | "roadmaps"
+    | "interviews"
     | "applications"
     | "matches"
     | "tailorings"
@@ -72,10 +73,21 @@ export async function proxy(
     versions ||
     op === "career-recommendations" ||
     op === "roadmaps" ||
+    op === "interviews" ||
     op === "applications" ||
     op === "search" ||
     op === "assistant";
-  if (op === "applications") {
+  if (op === "interviews") {
+    const parts = id?.split("/") ?? [];
+    const allowed = !id
+      ? ["GET", "POST"].includes(request.method)
+      : uuid.test(parts[0]) &&
+        ((parts.length === 1 && ["GET", "DELETE"].includes(request.method)) ||
+          (parts.length === 2 &&
+            parts[1] === "answers" &&
+            request.method === "POST"));
+    if (!allowed) return fail(404);
+  } else if (op === "applications") {
     const parts = id?.split("/") ?? [];
     const allowed = !id
       ? ["GET", "POST"].includes(request.method)

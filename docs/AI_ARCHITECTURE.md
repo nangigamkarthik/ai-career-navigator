@@ -1,5 +1,7 @@
 # AI, retrieval and scoring
 
+Phase 6.5 uses [structure-v1](../apps/backend/app/practice.py). English templates combine reviewed topics with difficulty instructions. The first matching phrase per criterion is shown verbatim. The plan keeps the earliest suggestion for each missing cue. This local heuristic can miss paraphrases or match negated statements. It estimates neither answer correctness nor employability. No inference service receives answers.
+
 Phase 5.5 implements [template answers](../apps/backend/app/retrieval/assistant.py). Five question types select the evidence source. Ordered token sequences and single-token catalog aliases support mentions. A skill answer requires a full match on a confirmed skill field. Unsupported questions and missing evidence yield an explicit refusal with no citations. Semantic ranking remains separate from the assistant. References to planned generation below concern free-form model output. See [ADR 0016](decisions/0016-evidence-assistant.md).
 
 Phase 3.1 uses [local heading rules](../apps/backend/app/documents/parse.py). Phase 3.2 adds [coverage scoring](../apps/backend/app/matching/score.py). Phase 4 adds [evidence-based wording](../apps/backend/app/tailoring/propose.py), [optional skill ranking](../apps/backend/app/tailoring/gateway.py), approval and rendering. Phase 5 adds [lexical retrieval](../apps/backend/app/retrieval/rank.py) and optional [semantic and hybrid ranking](../apps/backend/app/retrieval/semantic.py). Generated answers remain planned. Similarity never confirms a fact.

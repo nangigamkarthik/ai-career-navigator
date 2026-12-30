@@ -1,6 +1,6 @@
 # Project status
 
-**2026-12-30 · Phase 6.4 · Interview scheduling**
+**2026-12-30 · Phase 6.5 · Mock interview practice**
 
 | Area | State |
 | --- | --- |
@@ -25,7 +25,8 @@
 | Technical debt | React lint plugin limits ESLint compatibility to the deprecated 9.x series. Revisit on upgrade. Evaluate resource limits under load. Install no model until license and resource needs are checked |
 | Limits | Loopback only. English heading rules, no OCR or automatic confirmation. Account JSON v1 excludes profiles and resumes. GitHub Actions runs on pushes. No external app deployment |
 | Scheduling | [Private rounds](learning/06-interviews.md) with local-time agenda, preparation notes and history. In-app reminders only |
-| Next task | [W60e](TASKS.md) · Suggested Phase 6.5 job-specific interview practice |
+| Practice | [Mock interviews](learning/06-practice.md) with private history, job-specific templates, phrase cues and preparation plans. No technical accuracy grading. See [verification](TESTING.md) |
+| Next task | [W60f](TASKS.md) · Suggested Phase 6.6 application writing drafts for human review |
 
 ## Phase 5 evidence
 

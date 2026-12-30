@@ -279,6 +279,7 @@ def matching(check, second, snapshot, first):
     check("jobs", 422, {"text": source, "owner_id": "forged"})
     job = check("jobs", 201, {"text": source})
     check("applications", 409, {"job_id": job["id"]})
+    check("interviews", 409, {"job_id": job["id"], "category": "technical", "difficulty": "easy"})
     path = "jobs/" + job["id"]
     check(path, 404, user=second)
     assert not check("jobs", 200, user=second)["jobs"]
@@ -467,7 +468,9 @@ def profiles(first, second):
     assert check(unrelated + "/versions", 200) == []
     check(unrelated, 404, {**attach, "revision": 1}, verb="PATCH")
     check_rounds(check, unrelated, app_path, second, first)
+    check_practice(check, reviewed, second, first)
     check("jobs/" + reviewed["id"], 204, verb="DELETE", revision=2)
+    assert check("interviews", 200) == []
     check(unrelated, 404)
     linked = check(app_path, 200, attach, verb="PATCH")
     assert linked["resume_version"]["id"] == saved["id"] and linked["history"] == cleared["history"]
@@ -649,6 +652,54 @@ def check_rounds(check, route, other, second, first):
     assert removed["rounds"] == extra["rounds"][:1]
     assert not check("applications", 200, user=second)
     print("PASS interview rounds, ordering, isolation, conflict, rollback and removal")
+
+
+def check_practice(check, reviewed, second, first):
+    config = {"job_id": reviewed["id"], "difficulty": "hard", "category": "mixed"}
+    check("interviews", 401, user={})
+    check("interviews", 404, config, user=second)
+    check("interviews", 422, {**config, "owner_id": "foreign"})
+    session = check("interviews", 201, config)
+    path = "interviews/" + session["id"]
+    submit = path + "/answers"
+    items = session["questions"]
+    assert len(items) == 4 and items[0]["focus"] == "Postgres"
+    assert check("interviews", 200, user=second) == []
+    check(path, 404, user=second)
+    check(path, 404, user=second, verb="DELETE", revision=1)
+    answer = {"question_id": items[0]["id"], "answer": "For example, I tested a query."}
+    check(submit, 404, answer, user=second)
+    check(submit, 409, {**answer, "question_id": items[1]["id"]})
+    check(submit, 404, {**answer, "question_id": reviewed["id"]})
+    check(submit, 422, {**answer, "answer": "  "})
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        codes = list(
+            pool.map(
+                lambda suffix: call(submit, {**answer, "answer": answer["answer"] + suffix}, first)[
+                    0
+                ],
+                [" A", " B"],
+            )
+        )
+    assert sorted(codes) == [200, 409], codes
+    saved = check(path, 200)
+    assert (
+        saved["revision"] == 2
+        and saved["plan"]
+        and saved["questions"][0]["feedback"][0]["example"] == "For example"
+    )
+    replay = {**answer, "answer": saved["questions"][0]["answer"]}
+    assert check(submit, 200, replay) == saved
+    for item in items[1:]:
+        saved = check(submit, 200, {**answer, "question_id": item["id"]})
+    assert saved["revision"] == 5 and saved["ended_at"] and check(submit, 200, replay) == saved
+    history = check("interviews", 200)
+    assert len(history) == 1 and "questions" not in history[0] and history[0]["ended_at"]
+    check(path, 409, verb="DELETE", revision=1)
+    check(path, 204, verb="DELETE", revision=5)
+    check(path, 404)
+    assert check("interviews", 201, {**config, "category": "hr"})["total"] == 3
+    print("PASS practice isolation, concurrency, replay, feedback, completion and deletion")
 
 
 def preferences(bearer, password):

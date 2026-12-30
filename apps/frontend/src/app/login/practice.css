@@ -1,0 +1,83 @@
+.practice {
+  overflow-wrap: anywhere;
+}
+.practice fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.practice-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 24px 0 16px;
+}
+.practice-progress progress {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 10px;
+}
+.practice-progress span,
+.practice-prompt strong,
+.practice-review span {
+  color: var(--accent);
+  font-weight: 700;
+}
+.practice-prompt,
+.practice-review blockquote {
+  background: var(--tint);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 16px 0;
+}
+.practice-prompt p {
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+.practice-review blockquote {
+  white-space: pre-wrap;
+}
+.practice ul,
+.practice ol {
+  padding-left: 1.35rem;
+  line-height: 1.55;
+  margin-top: 10px;
+}
+.practice ol {
+  list-style: decimal;
+}
+.practice ul {
+  list-style: disc;
+}
+.practice li + li {
+  margin-top: 8px;
+}
+.practice summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.practice-history,
+.practice-review,
+.practice-history .career-heading {
+  padding-top: 16px;
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.practice-history .career-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.practice [role="alert"] {
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .practice-history .career-heading {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

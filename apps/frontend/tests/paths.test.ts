@@ -5,6 +5,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
+it("allows private answer submissions only on a session's answers route", async () => {
+  const send = vi.fn().mockResolvedValue(Response.json({ revision: 2 }));
+  vi.stubGlobal("fetch", send);
+  const path = crypto.randomUUID() + "/answers";
+  expect((await proxy(request("GET"), "interviews", path)).status).toBe(404);
+  expect((await proxy(request("POST", ""), "interviews", path)).status).toBe(
+    401,
+  );
+  expect(
+    (await proxy(request("POST"), "interviews", path + "/../me")).status,
+  ).toBe(404);
+  expect(send).not.toHaveBeenCalled();
+  const res = await proxy(request("POST"), "interviews", path);
+  expect(res.status).toBe(200);
+  expect(res.headers.get("cache-control")).toBe("no-store");
+  expect(send.mock.calls[0][0].pathname).toBe("/api/v1/interviews/" + path);
+});
 it("keeps assistant questions on the private POST route", async () => {
   const send = vi.fn();
   vi.stubGlobal("fetch", send);

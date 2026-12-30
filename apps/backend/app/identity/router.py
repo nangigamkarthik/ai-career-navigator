@@ -104,6 +104,10 @@ class IdentityRoute(APIRoute):
             except StaleSettings:
                 return problem(409, "stale_settings", "Settings changed. Load the latest version.")
             except RequestValidationError as exc:
+                if "/interviews" in self.path:
+                    return problem(
+                        422, "invalid_practice", "Check the job, practice settings or answer."
+                    )
                 if "/applications" in self.path:
                     return problem(
                         422, "invalid_application", "Check the job, status and revision."
