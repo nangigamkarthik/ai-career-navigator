@@ -1,5 +1,19 @@
 # Interview prep · Explain decisions with evidence
 
+## Phase 6.3 · Referencing approved resume versions
+
+[Trace a saved link](06-resume-links.md) and read the [migration](../../apps/backend/migrations/versions/0016_resume_link.py).
+
+**Why store an ID instead of the latest version number?** Numbering restarts for each comparison. A UUID pins the specific approved snapshot even after another approval. The tracker stores one current choice.
+
+**What does the foreign key guarantee?** The pair of owner ID and version ID must identify a real approved version when linked. The service separately verifies that its comparison belongs to the exact tracked job revision. A dropdown alone cannot enforce that relationship.
+
+**Why use a LEFT JOIN?** An application can exist before a resume is approved. An inner join would hide it. A left join preserves the application and returns empty resume fields.
+
+**What happens to a stale tab after deletion?** The database clears the optional reference and a trigger advances the revision. A stale write fails with 409. The UI reloads the tracker so the user can check the updated state.
+
+**Recall test** — What happens to status history after switching versions? It remains unchanged because the user edited an association without recording a new application stage.
+
 ## Phase 6.2 · Dates, reminders and partial updates
 
 [Worked example](06-details.md) · [Validation tests](../../apps/backend/tests/test_details.py)

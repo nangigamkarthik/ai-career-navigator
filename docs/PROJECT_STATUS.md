@@ -1,6 +1,6 @@
 # Project status
 
-**2026-12-30 · Phase 6.2 · Application details and follow-ups**
+**2026-12-30 · Phase 6.3 · Approved resume links**
 
 | Area | State |
 | --- | --- |
@@ -18,12 +18,13 @@
 | Assistant | [Five question templates](learning/05-assistant.md), numbered evidence and abstention. Local and single-turn |
 | Applications | [Manual tracking](learning/06-tracker.md) with history, board, table, sorting and filters. Account JSON v1 excludes tracker records |
 | Follow-ups | [Private contact, notes, application date and one reminder per application](learning/06-details.md). In-app only |
-| Pending | Optional version links, live Ollama tailoring evaluation, free-form generation, stored conversations and remaining Phases 6–9 work |
+| Resume links | [Preview and link an approved version](learning/06-resume-links.md) for the application's pinned job revision. Only the current selection is stored |
+| Pending | Live Ollama tailoring evaluation, free-form generation, stored conversations and remaining Phases 6–9 work |
 | Important decisions | Local modular monolith, PostgreSQL, evidence-backed immutable versions, deterministic estimates, optional local inference, no external processing by default |
 | Known issues | Windows application control blocked the Python virtual environment launcher. Use the Linux test target. npm's primary registry reported a certificate timing error. TLS verification remained enabled using the public Yarn mirror |
 | Technical debt | React lint plugin limits ESLint compatibility to the deprecated 9.x series. Revisit on upgrade. Evaluate resource limits under load. Install no model until license and resource needs are checked |
 | Limits | Loopback only. English heading rules, no OCR or automatic confirmation. Account JSON v1 excludes profiles and resumes. GitHub Actions runs on pushes. No external app deployment |
-| Next task | [W60c](TASKS.md) · Suggested Phase 6.3 linking approved resume versions to applications |
+| Next task | [W60d](TASKS.md) · Suggested Phase 6.4 interview scheduling |
 
 ## Phase 5 evidence
 

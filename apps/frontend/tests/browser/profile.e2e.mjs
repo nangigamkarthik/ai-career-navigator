@@ -298,6 +298,17 @@ test("save, review and revisit career facts without promoting planned work", asy
     await tracker.getByLabel("Confirmed job").selectOption({ index: 1 });
     await button("Track job").click();
     await expect(tracker).toContainText("Application saved.");
+    await button("Link resume").click();
+    const resumeChoice = tracker.getByLabel("Approved resume version");
+    await expect(resumeChoice.locator("option")).toHaveCount(3);
+    await resumeChoice.selectOption({ index: 2 });
+    await button("Preview selection").click();
+    const linkedPreview = tracker.getByRole("region", {
+      name: "Approved resume preview",
+    });
+    await expect(linkedPreview).toContainText("Skills include PostgreSQL.");
+    await button("Save resume link").click();
+    await expect(tracker).toContainText("Resume linked.");
     await button("Mark Applied").click();
     await expect(tracker).toContainText("Status updated to Applied.");
     await button("Edit details").click();
@@ -322,6 +333,12 @@ test("save, review and revisit career facts without promoting planned work", asy
     await expect(tracker).toContainText("sam@example.com");
     await expect(tracker).toContainText("2025-01-15");
     await expect(tracker).toContainText("Ask about the interview format.");
+    await button("Preview linked resume").click();
+    await expect(linkedPreview).toContainText("Version 1");
+    await button("Change resume").click();
+    await resumeChoice.selectOption({ index: 1 });
+    await button("Save resume link").click();
+    await expect(tracker).toContainText("Resume v2");
     await button("Edit details").click();
     await expect(tracker.getByLabel("Follow-up time")).toHaveValue(
       "2025-01-16T09:30",
@@ -344,6 +361,11 @@ test("save, review and revisit career facts without promoting planned work", asy
       ),
     ).toBe(true);
     await tracker.screenshot({ path: info.outputPath("tracker.png") });
+    await button("Unlink resume").click();
+    await button("Keep link").click();
+    await button("Unlink resume").click();
+    await button("Confirm unlink").click();
+    await expect(tracker).toContainText("No resume linked.");
     await button("Stop tracking").click();
     await tracker.getByRole("button", { name: "Cancel" }).click();
     await button("Stop tracking").click();

@@ -1,5 +1,7 @@
 # Deployment plan
 
+Phase 6.3 requires Alembic head `0016_resume_link` on the project's PostgreSQL 18 stack. Existing applications start unlinked. Downgrading removes associations but retains the approved snapshots.
+
 Phase 6.2 requires Alembic head `0015_details`. Existing rows keep null values until edited. Rebuild both services. Downgrading drops the four optional fields.
 
 Phase 6.1 requires Alembic head `0014_tracker`. Rebuild the web and API services together using Compose. The migration adds the two tracking tables. Downgrading removes tracking history.

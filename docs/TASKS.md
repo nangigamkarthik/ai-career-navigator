@@ -155,3 +155,9 @@ Implemented [manual tracking and history](learning/06-tracker.md). See [verifica
 Claimed by Codex as sole integrator after W60a. Scope covers migration 0015, tracker, matching routes, contracts, frontend tracker, tests, documentation, learning and GitHub publication.
 
 Implemented [application details and reminders](learning/06-details.md). See [verification](TESTING.md). Suggested W60c for Phase 6.3 links approved resume versions to applications.
+
+## Phase 6.3 · W60c
+
+Claimed by Codex as sole integrator after W60b and Phase 4 approval. Scope covers migration 0016, tracker links, matching API, private proxy, contracts, application UI, deletion warnings, tests, docs, learning and GitHub publication.
+
+Implemented [resume version linking](learning/06-resume-links.md). See [verification](TESTING.md). Suggested W60d for Phase 6.4 covers interview scheduling and interview events for tracked applications.

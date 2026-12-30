@@ -479,7 +479,9 @@ export default function CareerProfile({
                     </div>
                     <p>
                       Removing this entry also removes saved reviews containing
-                      it. This cannot be undone.
+                      it and dependent resume versions. Applications keep their
+                      history but lose links to those versions. This cannot be
+                      undone.
                     </p>
                   </>
                 ) : (

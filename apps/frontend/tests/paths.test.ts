@@ -25,6 +25,22 @@ it("restricts tracker paths, authentication and deletion preconditions", async (
   expect((await proxy(request("DELETE"), "applications", id)).status).toBe(422);
   expect(send).not.toHaveBeenCalled();
 });
+it("allows only authenticated reads of application version choices", async () => {
+  const send = vi.fn();
+  vi.stubGlobal("fetch", send);
+  const path = "cc140ed4-fc21-4873-8817-f08ae2e1f082/versions";
+  expect((await proxy(request("GET", ""), "applications", path)).status).toBe(
+    401,
+  );
+  for (const method of ["PATCH", "POST", "DELETE"])
+    expect((await proxy(request(method), "applications", path)).status).toBe(
+      404,
+    );
+  expect(
+    (await proxy(request("GET"), "applications", path + "/extra")).status,
+  ).toBe(404);
+  expect(send).not.toHaveBeenCalled();
+});
 const route = "career-recommendations";
 const origin = "http://127.0.0.1:3210";
 function request(method = "GET", token = "Bearer synthetic") {

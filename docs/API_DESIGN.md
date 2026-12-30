@@ -1,5 +1,7 @@
 # REST contracts · v1
 
+Phase 6.3 adds `GET /applications/{id}/versions` for approved version summaries scoped to the tracked posting revision. `PATCH /applications/{id}` accepts a third body shape with `revision` and required nullable `version_id`. Null detaches. Responses include nullable `resume_version` with ID, comparison ID, version number and creation timestamp. Invalid or foreign associations return 404, stale writes 409. Fetch preview text through the existing private version endpoint.
+
 Phase 6.2 extends `PATCH /applications/{id}`. Send either the existing status change or a details replacement containing `revision` and all four nullable fields `recruiter` (240 characters), `notes` (4000), `applied_on` (ISO date) and `follow_up_at` (ISO timestamp with offset). Null clears a field. Detail edits advance the revision without appending a status event. Responses include these fields. Stale edits return 409.
 
 Phase 6.1 implements authenticated `GET /applications` returning the owner's tracked jobs and ordered events, `POST /applications` with `job_id` for a confirmed current posting (201, replay 200), and `GET /applications/{id}`. PATCH takes `status` and positive integer `revision`. DELETE requires a quoted revision in `If-Match` and returns 204. A stale revision or disallowed transition returns 409. Missing and foreign IDs return 404. Each record includes allowed next states. Filters and sorting run on the bounded job library in the client. Additional input fields in the roadmap below remain planned.

@@ -52,11 +52,22 @@ async def application(token: Bearer, svc: Service, id: UUID) -> tracker.Applicat
         return await tracker.read(store, id)
 
 
+@router.get("/applications/{id}/versions")
+async def approved_choices(token: Bearer, svc: Service, id: UUID) -> list[tracker.ApprovedChoice]:
+    async with svc.scoped(token) as store:
+        return await tracker.choices(store, id)
+
+
 @router.patch("/applications/{id}")
 async def change_status(
-    token: Bearer, svc: Service, id: UUID, data: tracker.Transition | tracker.Details
+    token: Bearer,
+    svc: Service,
+    id: UUID,
+    data: tracker.Transition | tracker.Details | tracker.ResumeLink,
 ) -> tracker.Application:
     async with svc.scoped(token) as store:
+        if isinstance(data, tracker.ResumeLink):
+            return await tracker.link(store, id, data)
         if isinstance(data, tracker.Details):
             return await tracker.edit(store, id, data)
         return await tracker.advance(store, id, data)

@@ -446,11 +446,38 @@ def profiles(first, second):
     cleared = check(app_path, 200, {**empty, "revision": 4}, verb="PATCH")
     assert all(cleared[k] is None for k in empty)
     print("PASS private tracker details, offset, stale edits and clearing")
-    check(app_path, 204, verb="DELETE", revision=5)
-    check(app_path, 404)
-    assert check("applications", 200) == []
-    assert check("jobs/" + job_id, 200)["confirmed"]
-    print("PASS tracker owner, duplicate create, transition race, history and removal")
+    choices_path = app_path + "/versions"
+    check(choices_path, 401, user={})
+    check(choices_path, 404, user=second)
+    assert check(choices_path, 200) == [
+        {k: saved[k] for k in ("id", "match_id", "number", "created_at")}
+    ]
+    attach = {"revision": 5, "version_id": saved["id"]}
+    check(app_path, 404, attach, user=second, verb="PATCH")
+    check(app_path, 422, {"revision": 5}, verb="PATCH")
+    check(app_path, 404, {**attach, "version_id": job_id}, verb="PATCH")
+    other = check("jobs", 201, {"text": "Title: Another job\nRequired: Postgres"})
+    reviewed = check(
+        "jobs/" + other["id"] + "/revisions",
+        201,
+        {"title": "Test analyst", "confirm": True, "requirements": other["requirements"]},
+    )
+    another = check("applications", 201, {"job_id": reviewed["id"]})
+    unrelated = "applications/" + another["id"]
+    assert check(unrelated + "/versions", 200) == []
+    check(unrelated, 404, {**attach, "revision": 1}, verb="PATCH")
+    check("jobs/" + reviewed["id"], 204, verb="DELETE", revision=2)
+    check(unrelated, 404)
+    linked = check(app_path, 200, attach, verb="PATCH")
+    assert linked["resume_version"]["id"] == saved["id"] and linked["history"] == cleared["history"]
+    assert check("applications", 200) == [linked]
+    check(app_path, 409, attach, verb="PATCH")
+    detached = check(app_path, 200, {"revision": 6, "version_id": None}, verb="PATCH")
+    assert detached["revision"] == 7 and detached["resume_version"] is None
+    assert check(version, 200) == saved
+    check(app_path, 200, {**attach, "revision": 7}, verb="PATCH")
+    retained = check(app_path, 200, {**details, "revision": 8}, verb="PATCH")
+    assert retained["resume_version"] == linked["resume_version"]
     paths = "career-recommendations"
     check(paths, 401, user={})
     assert len(check(paths, 200)["paths"]) == 9
@@ -554,6 +581,16 @@ def profiles(first, second):
     check("matches/" + match_id, 404)
     check(draft_path, 404)
     check(version, 404)
+    kept = check(app_path, 200)
+    assert kept == {**retained, "revision": 10, "resume_version": None}
+    assert check(choices_path, 200) == []
+    check(app_path, 409, verb="DELETE", revision=9)
+    check(app_path, 204, verb="DELETE", revision=10)
+    check(app_path, 404)
+    assert check("applications", 200) == []
+    assert check("jobs/" + job_id, 200)["confirmed"]
+    print("PASS tracker owner, duplicate create, transition race, history and removal")
+    print("PASS approved resume eligibility, unlink, deletion and retained details")
     check(saved_plan, 404)
     assert check("assistant", 200, resume_question)["insufficient"]
     print("PASS assistant attribution, isolation, abstention and source removal")

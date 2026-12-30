@@ -1,5 +1,11 @@
 # Testing and evidence
 
+## Phase 6.3 · Resume links
+
+The local backend suite passed 258 tests, the frontend suite passed 37 and Ruff checked 99 Python files. The frontend production build passed.
+
+Use the contract commands in Phase 5.5 and the Docker, Ruff, frontend and Chrome commands in Phase 5.4 below. The [unit tests](../apps/backend/tests/test_resume_link.py) check explicit unlinking and malformed inputs. The [database scenario](../tests/integration/session_scenario.py) checks duplicate titles, owner boundaries, revision conflicts and cascading source deletion. The [browser scenario](../apps/frontend/tests/browser/profile.e2e.mjs) previews an earlier version, links it, reloads, switches versions and cancels then confirms unlinking. [Manual steps](learning/06-resume-links.md).
+
 ## Phase 6.2 · Application details
 
 Use the Phase 5.5 contract commands and Phase 5.4 Docker, Ruff, frontend and Chrome commands below. Local unit checks passed for 250 Python tests and 36 frontend tests. Ruff checked 97 files. [Validation cases](../apps/backend/tests/test_details.py) cover leap days, limits and timestamps. [Integration tests](../tests/integration/session_scenario.py) exercise offsets, access, stale revisions and clearing. [Browser checks](../apps/frontend/tests/browser/profile.e2e.mjs) save a past reminder, reload, verify local time and clear it. [Manual demo](learning/06-details.md).

@@ -76,12 +76,16 @@ export async function proxy(
     op === "search" ||
     op === "assistant";
   if (op === "applications") {
-    if (
-      id
-        ? !uuid.test(id) || !["GET", "PATCH", "DELETE"].includes(request.method)
-        : !["GET", "POST"].includes(request.method)
-    )
-      return fail(404);
+    const parts = id?.split("/") ?? [];
+    const allowed = !id
+      ? ["GET", "POST"].includes(request.method)
+      : uuid.test(parts[0]) &&
+        ((parts.length === 1 &&
+          ["GET", "PATCH", "DELETE"].includes(request.method)) ||
+          (parts.length === 2 &&
+            parts[1] === "versions" &&
+            request.method === "GET"));
+    if (!allowed) return fail(404);
   } else if (op === "roadmaps") {
     const parts = id?.split("/") ?? [];
     const allowed = !id

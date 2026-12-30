@@ -431,7 +431,11 @@ export default function Resumes({
               <div className="career-actions">
                 {confirm ? (
                   <>
-                    <strong>Remove this file and draft permanently?</strong>
+                    <strong>
+                      Remove this file, draft and dependent resume versions
+                      permanently? Application history stays, but links to these
+                      versions are cleared.
+                    </strong>
                     <button disabled={busy} onClick={() => setConfirm(false)}>
                       Cancel
                     </button>

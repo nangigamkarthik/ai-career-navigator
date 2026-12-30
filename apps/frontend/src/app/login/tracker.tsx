@@ -7,6 +7,7 @@ import type {
 } from "../../../../../packages/api-contracts/schema";
 import "./tracker.css";
 import ApplicationDetails from "./application-details";
+import ApplicationResume from "./application-resume";
 
 type Schema = components["schemas"];
 type Item = Schema["Application"];
@@ -152,7 +153,10 @@ export default function Tracker({
     if (filter) setFilter("");
     setNotice("Status updated to " + labels[item.status] + ".");
   }
-  async function saveDetails(a: Item, values: Schema["Details"]) {
+  async function saveDetails(
+    a: Item,
+    values: Schema["Details"] | Schema["ResumeLink"],
+  ) {
     const updated = read(
       await api.PATCH(detail, {
         headers: headers(),
@@ -161,7 +165,13 @@ export default function Tracker({
       }),
     );
     setItems((old) => old.map((x) => (x.id === updated.id ? updated : x)));
-    setNotice("Application details saved.");
+    setNotice(
+      "version_id" in values
+        ? updated.resume_version
+          ? "Resume linked."
+          : "Resume unlinked."
+        : "Application details saved.",
+    );
   }
   async function remove(a: Item) {
     const r = await api.DELETE(detail, {
@@ -188,6 +198,12 @@ export default function Tracker({
         <small>
           {a.company || "Company unspecified"} · v{a.number}
         </small>
+        {a.resume_version && (
+          <small>
+            Resume v{a.resume_version.number} ·{" "}
+            {a.resume_version.id.slice(0, 8)}
+          </small>
+        )}
         {a.follow_up_at && (
           <small className="track-follow">
             {Date.parse(a.follow_up_at) <= now
@@ -376,6 +392,42 @@ export default function Tracker({
                 ) : (
                   <p>This application is closed.</p>
                 )}
+                <ApplicationResume
+                  key={current.id + "/" + current.revision}
+                  linked={current.resume_version}
+                  load={(show) =>
+                    void run(async () =>
+                      show(
+                        read(
+                          await api.GET("/api/v1/applications/{id}/versions", {
+                            headers: headers(),
+                            params: { path: { id: current.id } },
+                          }),
+                        ),
+                      ),
+                    )
+                  }
+                  preview={(id, show) =>
+                    void run(async () =>
+                      show(
+                        read(
+                          await api.GET("/api/v1/resume-versions/{id}", {
+                            headers: headers(),
+                            params: { path: { id } },
+                          }),
+                        ),
+                      ),
+                    )
+                  }
+                  save={(version_id) =>
+                    void run(() =>
+                      saveDetails(current, {
+                        revision: current.revision,
+                        version_id,
+                      }),
+                    )
+                  }
+                />
                 <ApplicationDetails
                   key={current.id}
                   item={current}

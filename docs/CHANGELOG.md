@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 · Phase 6.3
+
+- Added preview, linking, replacement and unlinking of approved resume versions in the application tracker. Removed source versions release their links without deleting tracked applications. See the [lesson](learning/06-resume-links.md).
+
 ## 2026-12-30 · Phase 6.2
 
 - Added private application details and a local follow-up reminder with due count, sorting and clearing. [Learning notes](learning/06-details.md).

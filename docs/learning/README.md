@@ -1,5 +1,7 @@
 # Learn by building
 
+**Phase 6.3** · [Link a resume and trace a source deletion](06-resume-links.md). Practice explaining composite keys, optional relationships and [interview questions](INTERVIEW_PREP.md).
+
 **Phase 6.2** · [Compare dates, instants and reminders](06-details.md). Debug stale writes and review [interview questions](INTERVIEW_PREP.md).
 
 **Phase 6.1** · [Model a job application as a state machine](06-tracker.md). Trace a conditional update and practice [interview questions](INTERVIEW_PREP.md).

@@ -1,5 +1,7 @@
 # System architecture
 
+Phase 6.3 exposes metadata for eligible approved versions through the matching service. The [picker](../apps/frontend/src/app/login/application-resume.tsx) retrieves full text only for an explicit preview. [ADR 0019](decisions/0019-application-resumes.md) describes the eligibility and deletion rules.
+
 Phase 6.2 uses the same application transaction for private details. The [editor](../apps/frontend/src/app/login/application-details.tsx) converts local input to an instant. The tracker computes due reminders while open. See [ADR 0018](decisions/0018-tracker-details.md).
 
 Phase 6.1 adds [tracker policy and persistence](../apps/backend/app/tracker.py) within the authenticated matching transaction. The [tracker panel](../apps/frontend/src/app/login/tracker.tsx) projects a single filtered collection into board and table views. See [ADR 0017](decisions/0017-application-tracker.md).

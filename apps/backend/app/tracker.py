@@ -5,6 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, Field, field_validator
+from sqlalchemy.exc import IntegrityError
 
 from app.matching.schemas import missing, stale
 from app.matching.service import latest
@@ -60,7 +61,20 @@ class Event(BaseModel):
     occurred_at: datetime
 
 
+class ResumeLink(Input):
+    revision: int = Field(strict=True, ge=1, le=2147483647)
+    version_id: UUID | None
+
+
+class ApprovedChoice(BaseModel):
+    id: UUID
+    match_id: UUID
+    number: int
+    created_at: datetime
+
+
 class Application(BaseModel):
+    resume_version: ApprovedChoice | None
     recruiter: str | None
     notes: str | None
     applied_on: date | None
@@ -83,8 +97,10 @@ def validate_change(current, change):
 
 async def listing(store, id=None):
     sql = """SELECT a.id,a.job_id,j.title,j.company,j.number,a.revision,e.revision AS step,e.status,e.occurred_at,
-      a.recruiter,a.notes,a.applied_on,a.follow_up_at
+      a.recruiter,a.notes,a.applied_on,a.follow_up_at,
+      v.id AS version_id,v.number AS version_number,v.match_id,v.created_at AS approved_at
       FROM public.job_applications a
+      LEFT JOIN public.resume_versions v ON (v.owner_id,v.id)=(a.owner_id,a.version_id)
       JOIN public.job_descriptions j ON (j.owner_id,j.id)=(a.owner_id,a.job_id)
       JOIN public.application_events e ON (e.owner_id,e.application_id)=(a.owner_id,a.id)
       WHERE a.owner_id=:owner"""
@@ -95,6 +111,14 @@ async def listing(store, id=None):
     for row in rows:
         if row.id not in result:
             result[row.id] = Application(
+                resume_version=ApprovedChoice(
+                    id=row.version_id,
+                    number=row.version_number,
+                    match_id=row.match_id,
+                    created_at=row.approved_at,
+                )
+                if row.version_id
+                else None,
                 recruiter=row.recruiter,
                 notes=row.notes,
                 applied_on=row.applied_on,
@@ -175,6 +199,52 @@ async def advance(store, id, change):
     if not revision:
         raise stale()
     await record(store, id, revision, change.status)
+    return await read(store, id)
+
+
+ELIGIBLE = """FROM public.resume_versions v
+    JOIN public.match_analyses m ON (m.owner_id,m.id)=(v.owner_id,v.match_id)
+    WHERE v.owner_id=:owner AND m.job_id=:job"""
+
+
+async def choices(store, id):
+    current = await read(store, id)
+    rows = await store.query(
+        "SELECT v.id,v.match_id,v.number,v.created_at "
+        + ELIGIBLE
+        + " ORDER BY v.created_at DESC,v.id",
+        job=current.job_id,
+    )
+    return [ApprovedChoice.model_validate(row) for row in rows.mappings()]
+
+
+async def link(store, id, data):
+    current = await read(store, id)
+    if current.revision != data.revision:
+        raise stale()
+    if data.version_id is not None:
+        eligible = await store.query(
+            "SELECT v.id " + ELIGIBLE + " AND v.id=:version",
+            job=current.job_id,
+            version=data.version_id,
+        )
+        if not eligible.scalar_one_or_none():
+            raise missing()
+    try:
+        updated = await store.query(
+            """UPDATE public.job_applications SET revision=revision+1,
+            version_id=:version WHERE owner_id=:owner AND id=:id AND revision=:revision RETURNING id""",
+            version=data.version_id,
+            id=id,
+            revision=data.revision,
+        )
+    except IntegrityError as exc:
+        # The source could disappear between the eligibility check and FK validation.
+        if getattr(exc.orig, "sqlstate", None) == "23503":
+            raise stale() from exc
+        raise
+    if updated.scalar_one_or_none() is None:
+        raise stale()
     return await read(store, id)
 
 
