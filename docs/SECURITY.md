@@ -1,5 +1,7 @@
 # Threat model and release checklist
 
+Tracking uses the authenticated owner and forced row-level security on applications and events. A foreign application returns 404. Only a current revision can change or remove tracking. Job deletion removes associated tracking. The UI asks for confirmation. No external requests or employer messages are triggered by status changes.
+
 The assistant accepts only a question. It derives scope from the session, reads the authorized corpus on each request and treats source content as display text. No conversation is stored. The UI clears prior answers on edit. Ask again to reflect changes in another tab.
 
 Learning plans use session-scoped reads and writes plus forced row-level security. The server supplies task text and project links. Only following a guide opens an external site, without a referrer. Removing the source review cascades to the plan and its tasks. Completion does not change profile facts.

@@ -293,6 +293,41 @@ test("save, review and revisit career facts without promoting planned work", asy
       process.env.EXPECT_MINILM === "1" ? "Hybrid · MiniLM" : "Keywords",
     );
     await search.screenshot({ path: info.outputPath("hybrid.png") });
+    await button("Application tracker").click();
+    const tracker = page.getByRole("region", { name: "Application tracker" });
+    await tracker.getByLabel("Confirmed job").selectOption({ index: 1 });
+    await button("Track job").click();
+    await expect(tracker).toContainText("Application saved.");
+    await button("Mark Applied").click();
+    await expect(tracker).toContainText("Status updated to Applied.");
+    await tracker.getByLabel("Find role or company").fill("Studio");
+    await tracker.getByLabel("Filter by status").selectOption("applied");
+    await expect(tracker).toContainText("1 of 1");
+    await button("Table").click();
+    await expect(tracker.getByRole("table")).toContainText("Applied");
+    await page.reload();
+    await button("Job matching").click();
+    await button("Application tracker").click();
+    await tracker.getByRole("button", { name: /Data analyst/i }).click();
+    await button("Mark Interview").click();
+    const history = tracker.getByRole("list", { name: "Status history" });
+    await expect(history.locator("strong")).toHaveText([
+      "Interview",
+      "Applied",
+      "Saved",
+    ]);
+    await expect(button("Mark Applied")).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await tracker.screenshot({ path: info.outputPath("tracker.png") });
+    await button("Stop tracking").click();
+    await tracker.getByRole("button", { name: "Cancel" }).click();
+    await button("Stop tracking").click();
+    await button("Delete tracking history").click();
+    await expect(tracker).toContainText("No applications tracked yet.");
     await button("Account settings").click();
     await button("Resumes").click();
     await page.getByRole("button", { name: /PDF .*Ready/ }).click();

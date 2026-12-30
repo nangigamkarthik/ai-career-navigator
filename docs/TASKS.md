@@ -143,3 +143,9 @@ Implemented [saved plans and progress](learning/05-roadmaps.md). See [verificati
 Claimed by Codex as sole integrator. R50a retrieval, approved versions and confirmed facts are available. Scope covers retrieval and matching routes, validation, generated contract, private proxy, job library assistant, tests, teaching notes, docs and GitHub publication.
 
 Implemented the [single-turn assistant](learning/05-assistant.md). See [verification](TESTING.md). Proposed W60a for Phase 6.1 covers private application tracking with status changes and history.
+
+## Phase 6.1 · W60a
+
+Claimed by Codex as sole integrator after R50e. Scope covers migration 0014, tracker service, matching routes, contract, private proxy, job library UI, tests, study materials, shared docs and GitHub publication. Existing confirmed job series supply the job identity.
+
+Implemented [manual tracking and history](learning/06-tracker.md). See [verification](TESTING.md). Proposed W60b for Phase 6.2 covers application details, notes, recruiter contacts and in-app follow-ups.

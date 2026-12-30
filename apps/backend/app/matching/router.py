@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Request, Response
 
-from app import roadmaps
+from app import roadmaps, tracker
 from app.career import PathComparison, PathOptions, PathSelection, careers
 from app.identity.router import BODY_ERRORS, ERRORS, Bearer, IdentityRoute
 from app.identity.schemas import Problem
@@ -25,6 +25,50 @@ router = APIRouter(
     route_class=IdentityRoute,
     responses={**ERRORS, **BODY_ERRORS, 404: {"model": Problem}, 409: {"model": Problem}},
 )
+
+
+@router.get("/applications")
+async def applications(token: Bearer, svc: Service) -> list[tracker.Application]:
+    async with svc.scoped(token) as store:
+        return await tracker.listing(store)
+
+
+@router.post("/applications", status_code=201, responses={200: {"model": tracker.Application}})
+async def track_job(
+    token: Bearer, svc: Service, data: tracker.Track, response: Response
+) -> tracker.Application:
+    async with svc.scoped(token) as store:
+        item, created = await tracker.create(store, data)
+    if created:
+        response.headers["Location"] = f"/api/v1/applications/{item.id}"
+    else:
+        response.status_code = 200
+    return item
+
+
+@router.get("/applications/{id}")
+async def application(token: Bearer, svc: Service, id: UUID) -> tracker.Application:
+    async with svc.scoped(token) as store:
+        return await tracker.read(store, id)
+
+
+@router.patch("/applications/{id}")
+async def change_status(
+    token: Bearer, svc: Service, id: UUID, data: tracker.Transition
+) -> tracker.Application:
+    async with svc.scoped(token) as store:
+        return await tracker.advance(store, id, data)
+
+
+@router.delete("/applications/{id}", status_code=204)
+async def untrack(
+    token: Bearer,
+    svc: Service,
+    id: UUID,
+    revision: Annotated[str, Header(alias="If-Match", pattern=r'^"[1-9][0-9]{0,9}"$')],
+):
+    async with svc.scoped(token) as store:
+        await tracker.remove(store, id, int(revision[1:-1]))
 
 
 @router.get("/jobs")

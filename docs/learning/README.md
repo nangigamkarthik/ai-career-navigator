@@ -1,5 +1,7 @@
 # Learn by building
 
+**Phase 6.1** · [Model a job application as a state machine](06-tracker.md). Trace a conditional update and practice [interview questions](INTERVIEW_PREP.md).
+
 **Phase 5.5** · [Follow a question from React to a cited answer](05-assistant.md). Test a missing source, debug an offset and [practice explaining abstention](INTERVIEW_PREP.md).
 
 **Phase 5.4** · [Build a saved plan and debug a two-tab race](05-roadmaps.md). Practice tracing a request through React, FastAPI and PostgreSQL, then try the [interview questions](INTERVIEW_PREP.md).

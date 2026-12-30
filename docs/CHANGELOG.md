@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 · Phase 6.1
+
+- Added private tracking of confirmed jobs with six statuses, dated event history, duplicate protection, conflict checks and searchable board and table views. See the [lesson](learning/06-tracker.md).
+
 ## 2026-12-29 · Phase 5.5
 
 - Added a local template-based Career assistant with cited skill checks, record mentions and abstention. Added [study notes](learning/05-assistant.md) and [interview practice](learning/INTERVIEW_PREP.md).

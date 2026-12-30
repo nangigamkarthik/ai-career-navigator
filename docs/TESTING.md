@@ -1,5 +1,11 @@
 # Testing and evidence
 
+## Phase 6.1 · Application tracker
+
+Local checks passed for 239 Python tests, 36 frontend tests and Ruff across 95 files. [Unit tests](../apps/backend/tests/test_tracker.py) exercise every status pair. The [API scenario](../tests/integration/session_scenario.py) checks draft rejection, private access, duplicate creation, racing writes, history and conditional deletion. [Browser checks](../apps/frontend/tests/browser/profile.e2e.mjs) cover board and table parity, reload, interview progression, cancel and removal. See [manual demo](learning/06-tracker.md).
+
+Use the contract commands in Phase 5.5 and the Docker, Ruff, npm and Chrome commands in Phase 5.4 below. The disposable database upgrades to `0014_tracker`. These are synthetic tests using desktop and mobile viewport sizes.
+
 ## Phase 5.5 · Career assistant
 
 Local checks passed for 202 Python tests, 35 frontend tests and Ruff across 92 Python files. [Synthetic cases](../apps/backend/tests/test_assistant.py) include alias handling, near misses, hostile text, duplicate citations and source offsets. These checks test fixed rules. There is no free-form model benchmark.

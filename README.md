@@ -1,5 +1,7 @@
 # AI Career Navigator & Resume Tailor
 
+**Phase 6.1 · Application tracker** — In **Account settings → Job matching**, confirm a posting, open **Application tracker** and select **Track job**. Use the board or table to record progress manually. [Try the walkthrough](docs/learning/06-tracker.md).
+
 **Phase 5.5 · Career assistant** — Open **Account settings → Job matching → Career assistant**. Check a confirmed skill or find mentions in reviewed records with numbered excerpts. [Try the example](docs/learning/05-assistant.md).
 
 **Phase 5.4 · Saved learning plans** — In **Account settings → Career paths**, compare two paths using a review with confirmed skills, then choose **Save learning plan**. Tick an exercise, reload and reopen the plan to verify progress. [Follow the walkthrough](docs/learning/05-roadmaps.md).

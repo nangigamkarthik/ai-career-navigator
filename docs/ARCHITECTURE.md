@@ -1,5 +1,7 @@
 # System architecture
 
+Phase 6.1 adds [tracker policy and persistence](../apps/backend/app/tracker.py) within the authenticated matching transaction. The [tracker panel](../apps/frontend/src/app/login/tracker.tsx) projects a single filtered collection into board and table views. See [ADR 0017](decisions/0017-application-tracker.md).
+
 Phase 5.5 adds a [single-turn assistant](../apps/backend/app/retrieval/assistant.py) to Job matching. The API shares the retrieval corpus and aliases, then applies question-specific source checks and returns cited templates. [ADR 0016](decisions/0016-evidence-assistant.md) records limits.
 
 Phase 5.4 adds a [saved plan service](../apps/backend/app/roadmaps.py) and [React panel](../apps/frontend/src/app/login/roadmaps.tsx) alongside comparison. The API reuses the reviewed checklist inside the authenticated transaction. See [ADR 0015](decisions/0015-learning-plans.md).

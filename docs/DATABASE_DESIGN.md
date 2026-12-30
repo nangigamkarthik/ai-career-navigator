@@ -1,5 +1,7 @@
 # PostgreSQL data design
 
+[Migration 0014](../apps/backend/migrations/versions/0014_tracker.py) creates job_applications with a unique owner and series key, pinned job ID and revision. The latest application_events row supplies status. Its primary key is owner, application and revision. Composite foreign keys cascade removal from job to application to events. Optional fields in the proposed schema below remain future work.
+
 The nine starter checklists are versioned in application code. Comparison is read-only. [Migration 0013](../apps/backend/migrations/versions/0013_roadmaps.py) adds `learning_roadmaps` unique per owner, snapshot and path with an integer revision. Ordered `learning_tasks` store labels, hours, optional guide and nullable completion timestamp. Owner-aware foreign keys cascade review deletion through both tables. Counts are computed when read. This implementation supersedes the proposed plan schema below.
 
 Phase 5.1 reads existing facts, catalog, approved versions, matches and job descriptions on migration 0012. [Search SQL](../apps/backend/app/retrieval/service.py) filters owners inside each branch, selects current jobs before checking confirmation, and limits versions after filtering. No stored chunks, new privileges or schema changes.

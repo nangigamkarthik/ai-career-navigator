@@ -278,6 +278,7 @@ def matching(check, second, snapshot, first):
     check("jobs", 401, user={})
     check("jobs", 422, {"text": source, "owner_id": "forged"})
     job = check("jobs", 201, {"text": source})
+    check("applications", 409, {"job_id": job["id"]})
     path = "jobs/" + job["id"]
     check(path, 404, user=second)
     assert not check("jobs", 200, user=second)["jobs"]
@@ -391,6 +392,40 @@ def profiles(first, second):
     assert snapshot["number"] == 1 and len(snapshot["facts"]) == 2
     assert snapshot["facts"][0]["data"]["status"] == "ongoing"
     job_id, match_id, (draft_path, version, saved) = matching(check, second, snapshot, first)
+    track = {"job_id": job_id}
+    check("applications", 401, user={})
+    check("applications", 404, track, user=second)
+    check("applications", 422, {**track, "owner": "other"})
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        replies = list(pool.map(lambda _: call("applications", track, first), range(2)))
+    assert sorted(r[0] for r in replies) == [200, 201]
+    item = replies[0][1]
+    assert replies[1][1] == item and item["status"] == "saved"
+    app_path = "applications/" + item["id"]
+    assert check("applications", 200, user=second) == []
+    check(app_path, 404, user=second)
+    change = {"revision": 1, "status": "applied"}
+    check(app_path, 404, change, user=second, verb="PATCH")
+    check(app_path, 404, user=second, verb="DELETE", revision=1)
+    check(app_path, 422, {**change, "revision": True}, verb="PATCH")
+    check(app_path, 409, {**change, "status": "offer"}, verb="PATCH")
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        codes = list(pool.map(lambda _: call(app_path, change, first, verb="PATCH")[0], range(2)))
+    assert sorted(codes) == [200, 409], codes
+    applied = check(app_path, 200)
+    assert applied["revision"] == 2 and [e["status"] for e in applied["history"]] == [
+        "applied",
+        "saved",
+    ]
+    assert check("applications", 200, track) == applied
+    assert check("applications", 200) == [applied]
+    check(app_path, 409, verb="DELETE", revision=1)
+    check(app_path, 422, verb="DELETE")
+    check(app_path, 204, verb="DELETE", revision=2)
+    check(app_path, 404)
+    assert check("applications", 200) == []
+    assert check("jobs/" + job_id, 200)["confirmed"]
+    print("PASS tracker owner, duplicate create, transition race, history and removal")
     paths = "career-recommendations"
     check(paths, 401, user={})
     assert len(check(paths, 200)["paths"]) == 9

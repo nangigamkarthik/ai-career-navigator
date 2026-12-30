@@ -1,5 +1,7 @@
 # REST contracts · v1
 
+Phase 6.1 implements authenticated `GET /applications` returning the owner's tracked jobs and ordered events, `POST /applications` with `job_id` for a confirmed current posting (201, replay 200), and `GET /applications/{id}`. PATCH takes `status` and positive integer `revision`. DELETE requires a quoted revision in `If-Match` and returns 204. A stale revision or disallowed transition returns 409. Missing and foreign IDs return 404. Each record includes allowed next states. Filters and sorting run on the bounded job library in the client. Additional input fields in the roadmap below remain planned.
+
 Phase 5.5 adds authenticated `POST /assistant` with `{"question":"Is PostgreSQL a confirmed skill?"}` (1–160 trimmed characters). Return 200 with `answer`, `citations` using search offsets, `insufficient` and `suggestion`. Unsupported questions and missing evidence have no citations. Invalid bodies return 422 and missing credentials return 401. Single-turn only. Conversation storage remains planned.
 
 Phase 5.4 implements authenticated `GET /roadmaps` for summaries, `POST /roadmaps` with `path_id` and `snapshot_id` for creation (201 with Location, 200 on replay), `GET /roadmaps/{id}` for detail and `PATCH /roadmaps/{id}/tasks/{task_id}` with a boolean `completed` and positive integer `revision`. PATCH returns the full plan. Reload on 409. Foreign resources return 404 and invalid inputs return 422. See [ADR 0015](decisions/0015-learning-plans.md).

@@ -19,6 +19,7 @@ import Landscape from "../landscape";
 import Tailoring from "./tailoring";
 import EvidenceSearch from "./evidence-search";
 import Assistant from "./assistant";
+import Tracker from "./tracker";
 
 type Types = components["schemas"];
 type Job = Types["Job"];
@@ -156,9 +157,9 @@ export default function Jobs({
   profile: () => void;
 }) {
   const [space, setSpace] = useState<Types["Workspace"]>();
-  const [searching, setSearching] = useState<"search" | "assistant" | false>(
-    false,
-  );
+  const [searching, setSearching] = useState<
+    "search" | "assistant" | "tracker" | false
+  >(false);
   const [documents, setDocuments] = useState<Types["Summary"][]>([]);
   const [doc, setDoc] = useState("");
   const [text, setText] = useState("");
@@ -371,6 +372,18 @@ export default function Jobs({
           >
             <BriefcaseBusiness size={17} /> Career assistant
           </button>
+          <button
+            disabled={busy}
+            aria-current={searching === "tracker" ? "page" : undefined}
+            onClick={() =>
+              leave(() => {
+                change();
+                setSearching("tracker");
+              })
+            }
+          >
+            <ClipboardCheck size={17} /> Application tracker
+          </button>
           {!!space?.jobs.length && <small>Saved jobs</small>}
           {space?.jobs.map((j) => (
             <button
@@ -427,7 +440,9 @@ export default function Jobs({
             </div>
           )}
           <fieldset disabled={busy}>
-            {searching === "assistant" ? (
+            {searching === "tracker" ? (
+              <Tracker access={access} jobs={space?.jobs ?? []} />
+            ) : searching === "assistant" ? (
               <Assistant access={access} />
             ) : searching ? (
               <EvidenceSearch access={access} />
@@ -690,7 +705,8 @@ export default function Jobs({
                   {removing ? (
                     <>
                       <strong>
-                        Delete this job, all revisions and comparisons?
+                        Delete this job, all revisions, comparisons and any
+                        application history?
                       </strong>
                       <button onClick={() => setRemoving(false)}>Cancel</button>
                       <button

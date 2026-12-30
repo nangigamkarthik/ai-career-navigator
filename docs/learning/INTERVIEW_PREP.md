@@ -1,5 +1,21 @@
 # Interview prep · Explain decisions with evidence
 
+## Phase 6.1 · Tracking applications
+
+[Work through one example](06-tracker.md) and inspect the [36 transition cases](../../apps/backend/tests/test_tracker.py).
+
+**Why use a state machine?** Checking that a status exists only validates its spelling. A state machine specifies which changes make sense from the current state. An offer is a valid status, but the tracker requires recording Applied before Offer.
+
+**How do two tabs avoid losing changes?** The client supplies its last revision. A conditional SQL update checks that revision during the write. One writer advances it. The loser sees zero updated rows and receives 409. Refresh before retrying.
+
+**What happens if the history insert fails?** The revision update rolls back in the same transaction. Separate commits could advance the revision without a matching event.
+
+**How does the UI stay consistent?** React computes one filtered and sorted list and renders it two ways. Duplicating arrays for the board and table would require synchronizing every edit.
+
+**Why use both owner checks and foreign keys?** The session decides which rows a person can access. Composite keys also prevent an application from referencing someone else's posting.
+
+**Recall exercise** — Predict what happens to an Applied record when Track job is clicked again. The unique owner and job series key reopens the existing record. No extra Saved event is appended.
+
 ## Phase 5.5 · Defending a cited answer
 
 [Trace the code](05-assistant.md) and [read the tests](../../apps/backend/tests/test_assistant.py). Practice each answer aloud, then change one assumption.
